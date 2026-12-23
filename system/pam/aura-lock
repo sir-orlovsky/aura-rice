@@ -1,0 +1,9 @@
+# Password check for the Aura lock screen: the same as the normal one (system-auth), but a wrong password is reported at once.
+# Three wrong ones in a row still block the account for a while (faillock).
+auth       required                    pam_faillock.so      preauth nodelay
+-auth      [success=2 default=ignore]  pam_systemd_home.so
+auth       [success=1 default=bad]     pam_unix.so          try_first_pass nullok nodelay
+auth       [default=die]               pam_faillock.so      authfail nodelay
+auth       optional                    pam_permit.so
+auth       required                    pam_env.so
+auth       required                    pam_faillock.so      authsucc nodelay

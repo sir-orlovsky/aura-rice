@@ -46,12 +46,18 @@ ShellRoot {
     function switchLayout() { nextLayout.running = true }
     function readLayout() { keys.running = true }
 
-    // --- the password goes to the system's own check (/etc/pam.d/hyprlock), the same one as before
+    // --- the password goes to the system's own check: /etc/pam.d/aura-lock, which reports a wrong one at once, or hyprlock's
+    property string check: "hyprlock"
+    FileView { path: "/etc/pam.d/aura-lock"; printErrors: false; onLoaded: root.check = "aura-lock" }
     function submit() { if (typed === "") { look(true); return } if (checking || leaving) return; checking = true; note = ""; if (!pam.start()) giveUp() }
     PamContext { id: pam
-        config: "hyprlock"
+        config: root.check
         onResponseRequiredChanged: if (responseRequired) respond(root.typed)
-        onMessageChanged: if (messageIsError && message) root.note = message
+        onMessageChanged: {
+            const wait = message.match(/\((\d+) minutes? left/)      // blocked after three wrong ones, then even the right one fails
+            if (wait) root.note = `Too many wrong tries, wait ${wait[1]} min`
+            else if (messageIsError && message) root.note = message
+        }
         onCompleted: result => {
             root.checking = false; root.typed = ""
             if (result === PamResult.Success) root.leave()

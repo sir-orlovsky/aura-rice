@@ -81,6 +81,10 @@ cd aura-rice
 Both options can be left out: without a picture the background is plain dark, without a city the lock screen shows no weather.
 Add `--login` for the matching login screen. Then log out, choose Hyprland and log in.
 
+`--quick-password` removes the 2 second pause after a wrong password on the lock and login screens, and the 10 minute block after
+three wrong ones everywhere, `sudo` too. It is easier, but whoever sits at the keyboard can try as many passwords as they like.
+Leave it out if others can reach the computer or log in over the network. Back with `sudo ./system/quick-password.sh --undo`.
+
 The script updates the system, asks before it installs packages, and moves your old settings aside.
 `./install.sh --undo` puts them back. Packages stay installed.
 

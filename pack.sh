@@ -30,12 +30,13 @@ sed -i 's/zen\.toml/graphite.toml/' "$new/.config/bashrc/20-customization"
 grep -rlIF "$HOME" "$new" | while read -r f; do sed -i "s#$HOME#@HOME@#g" "$f"; done
 
 # --- login screen (its background is the wallpaper, so it stays out)
-mkdir -p "$new.login"; trap 'rm -rf "$new" "$new.login"' EXIT
+mkdir -p "$new.login"; trap 'rm -rf "$new" "$new.login" "$new.system"' EXIT
 rsync -rLpt --exclude=background.jpg ~/projects/desktop-setup/sddm/aura/ "$new.login/"
+mkdir -p "$new.system/pam"; cp -Lp ~/projects/desktop-setup/quick-password.sh "$new.system/"; cp -Lp ~/projects/desktop-setup/pam/aura-lock "$new.system/pam/"
 
 # --- nothing private, no pictures that are wallpapers
 bad=0; words=~/.config/aura-rice-private; [ -s "$words" ] || { echo "STOPPED: $words is missing" >&2; exit 1; }
-for d in "$new" "$new.login"; do
+for d in "$new" "$new.login" "$new.system"; do
   if grep -rnIiwFf "$words" "$d" | grep -v '♌ leo sign'; then bad=1; fi
   if grep -rnIF -e "$HOME" -e "/home/$USER" "$d"; then bad=1; fi
   if grep -rnIE 'gh[opsu]_[A-Za-z0-9]{20}|github_pat_|sk-[A-Za-z0-9_-]{20}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|(access|refresh)_token|client_secret' "$d"; then bad=1; fi
@@ -44,10 +45,10 @@ for d in "$new" "$new.login"; do
   if find "$d" -type f -size +300k | grep .; then echo "^ large files, a wallpaper?"; bad=1; fi
 done
 [ $bad = 0 ] || { echo "STOPPED: see above. Nothing was changed." >&2; exit 1; }
-mkdir -p "$out" login icons
-rsync -rpt --delete "$new/" "$out/"; rsync -rpt --delete "$new.login/" login/
+mkdir -p "$out" login icons system
+rsync -rpt --delete "$new/" "$out/"; rsync -rpt --delete "$new.login/" login/; rsync -rpt --delete "$new.system/" system/
 for i in Fluent-Explorer Bibata-Modern-Ice; do
   [ -e "icons/$i.tar.zst" ] && [ -z "$(find -L ~/.local/share/icons/$i -newer "icons/$i.tar.zst" -print -quit)" ] ||
     tar -C ~/.local/share/icons --owner=0 --group=0 --numeric-owner -cf - $i | zstd -19 -T0 -q -f -o "icons/$i.tar.zst"
 done
-echo "packed: $(find home login -type f | wc -l) files, $(du -sh --exclude=.git . | cut -f1)"
+echo "packed: $(find home login system -type f | wc -l) files, $(du -sh --exclude=.git . | cut -f1)"

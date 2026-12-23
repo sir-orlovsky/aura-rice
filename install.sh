@@ -1,6 +1,7 @@
 #!/bin/bash
 # Installs the Aura desktop on Arch Linux. Run it as your normal user, it asks before it installs packages.
-#   ./install.sh [--wallpaper PICTURE] [--city NAME] [--login] [--no-packages]
+#   ./install.sh [--wallpaper PICTURE] [--city NAME] [--login] [--quick-password] [--no-packages]
+#   --quick-password: no pause after a wrong password, and no 10 minute block after three. Easier, but less protected.
 #   ./install.sh --undo     puts your old settings back
 # Running it again updates the settings and keeps your wallpaper, monitors and weather place.
 set -euo pipefail
@@ -9,11 +10,11 @@ state=${XDG_STATE_HOME:-$HOME/.local/state}/aura-rice; H=$HOME/.config/hypr; sho
 stop() { echo "STOPPED: $*" >&2; exit 1; }
 put_place() { local f=$HOME/.local/bin/lock-weather t; t=$(NEW=$1 awk '/^place=/{print ENVIRON["NEW"]; next} {print}' "$f") && printf '%s\n' "$t" > "$f"; }
 [ "$(id -u)" != 0 ] || stop "run this as your normal user, not with sudo."
-wallpaper='' city='' login=0 packages=1 undo=0
+wallpaper='' city='' login=0 quick=0 packages=1 undo=0
 while [ $# -gt 0 ]; do case $1 in
   --wallpaper) wallpaper=$(readlink -e "${2:-}") || stop "picture not found: ${2:-}"; shift ;;
   --city) city=${2:?--city needs a name}; shift ;;
-  --login) login=1 ;; --no-packages) packages=0 ;; --undo) undo=1 ;;
+  --login) login=1 ;; --quick-password) quick=1 ;; --no-packages) packages=0 ;; --undo) undo=1 ;;
   *) stop "unknown option: $1" ;;
 esac; shift; done
 
@@ -29,6 +30,7 @@ if [ $undo = 1 ]; then
   [ ! -f "$HOME/.bashrc" ] || sed -i '/^# >>> aura >>>$/,/^# <<< aura <<<$/d' "$HOME/.bashrc"
   rm -rf "$state"; systemctl --user daemon-reload 2>/dev/null || true
   [ ! -e /etc/sddm.conf.d/10-aura.conf ] || echo "The login screen stays. To remove it: sudo rm /etc/sddm.conf.d/10-aura.conf"
+  [ ! -e /etc/pam.d/aura-lock ] || echo "The password setting stays. To take it back: sudo ./system/quick-password.sh --undo"
   echo "Your old settings are back. Log out and in again."; exit
 fi
 
@@ -86,4 +88,5 @@ if [ $login = 1 ]; then
   sudo sh -c 'install -d -m755 /usr/share/sddm/themes/aura /etc/sddm.conf.d && install -m644 "$1"/* /usr/share/sddm/themes/aura/ && printf "[Theme]\nCurrent=aura\n" > /etc/sddm.conf.d/10-aura.conf' sh "$t"; rm -rf "$t"
   systemctl is-enabled -q sddm 2>/dev/null || echo "NOTE: the login screen SDDM is not switched on. If you use no other login screen: sudo systemctl enable sddm"
 fi
+[ $quick = 0 ] || sudo "$PWD/system/quick-password.sh" || echo "NOTE: the password setting was not changed completely, see above. Everything else is installed."
 echo "Done. Log out, choose Hyprland on the login screen and log in. Your old settings are in $state/before, back with: ./install.sh --undo"

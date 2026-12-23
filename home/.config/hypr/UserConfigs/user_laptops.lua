@@ -270,11 +270,10 @@ local function apply_laptop_monitor_layout(trigger_refresh)
       end
     end
   else
-    -- No external displays connected: internal panel must be enabled (unless lid is closed)
+    -- The laptop's own screen is the only one: it stays on, also with the lid closed. The laptop goes to sleep then anyway,
+    -- and a screen that was switched off here stayed black after waking up.
     local int_cfg = get_monitor_config(internal)
-    if lid_closed then
-      hl.monitor({ output = internal, disabled = true })
-    elseif int_cfg then
+    if int_cfg then
       hl.monitor(int_cfg)
     else
       hl.monitor({
@@ -314,10 +313,11 @@ if hl and hl.on then
 end
 
 -- Lid switch triggers
+-- "locked": also while the screen is locked, otherwise opening the lid would not switch the screen back on.
 hl.bind("switch:on:Lid Switch", function()
   apply_laptop_monitor_layout(true)
-end)
+end, { locked = true })
 
 hl.bind("switch:off:Lid Switch", function()
   apply_laptop_monitor_layout(true)
-end)
+end, { locked = true })

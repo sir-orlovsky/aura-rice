@@ -19,7 +19,7 @@ alternate-urgent-foreground: #d6d7d9;
 selected-active-background: #c6c6cb;
 selected-active-foreground: #d6d7d9;
 selected-normal-background: #c6c6cb;
-selected-normal-foreground: #d6d7d9;
+selected-normal-foreground: #141517;
 selected-urgent-background: #c6c6cb;
 selected-urgent-foreground: #d6d7d9;
 
