@@ -13,7 +13,7 @@ My Arch Linux desktop: Hyprland with a dark glass look, one floating bar and qui
 ![The desktop burns away and leaves the lock screen](pictures/lock-burn.webp)
 
 Nine holes open at random places, grow with ragged edges and leave the lock screen behind. After the right password the lock
-screen burns away the same way and leaves the desktop. It takes 1.25 seconds and looks different every time.
+screen burns away the same way and leaves the desktop. Locking takes 1.25 seconds, unlocking 0.7, and it looks different every time.
 The screen is already locked while it burns. When the laptop goes to sleep the burning is left out, so the desktop never shows on waking up.
 
 ### Windows are made of jelly
@@ -108,7 +108,7 @@ After a change to the Hyprland files, save the file and it is used at once. The 
 |---|---|
 | Less or no jelly | `hypr/UserConfigs/user_animations.lua`: lower `intensity`, or `wobble = { enabled = false }` |
 | All animations off | same file: `animations = { enabled = false }` |
-| Faster burning | `quickshell/lock/Burn.qml`: `duration` in milliseconds |
+| Faster burning | `duration` in milliseconds: `quickshell/lock/Burn.qml` for locking, `quickshell/lock/shell.qml` for unlocking |
 | Normal cursor in the terminal | `hypr/UserConfigs/kitty.conf`: the last `cursor_trail` to 0 |
 | Bar colours that are not from the wallpaper | `quickshell/aura/Theme.qml` |
 | Keyboard, set to Swiss, Russian and US | `hypr/UserConfigs/user_settings.lua`: `kb_layout` |
