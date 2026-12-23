@@ -2,18 +2,71 @@
 
 My Arch Linux desktop: Hyprland with a dark glass look, one floating bar and quick animations.
 
-![The bar and a terminal](desktop.png)
+![The bar and a terminal](pictures/desktop.webp)
 
-![The app menu](menu.png)
+**[Animations](#animations) · [Bar and panels](#bar-and-panels) · [Lock and login](#lock-and-login-screen) · [Install](#install) · [Shortcuts](#shortcuts) · [Make it yours](#make-it-yours)**
 
-## What is in it
+## Animations
 
-- **Bar, app menu, notifications, volume and Alt+Tab** in one program (Quickshell). The colours follow your wallpaper.
-- **Lock screen** with clock, weather and battery. The desktop burns away when it locks.
-- **Windows behave like on Windows:** minimize, snap, and every app opens again where and how you closed it.
-- **Terminal** with Ctrl+A, C, X and V, and a cursor that stretches while you type.
-- **File manager** (Dolphin) laid out like the Windows 11 Explorer, with matching icons.
+### Locking burns the desktop away
+
+![The desktop burns away and leaves the lock screen](pictures/lock-burn.webp)
+
+Nine holes open at random places, grow with ragged edges and leave the lock screen behind. After the right password the lock
+screen burns away the same way and leaves the desktop. It takes 1.25 seconds and looks different every time.
+The screen is already locked while it burns. When the laptop goes to sleep the burning is left out, so the desktop never shows on waking up.
+
+### Windows are made of jelly
+
+![A window opens, bends while it is moved, and closes](pictures/windows.webp)
+
+- **Open:** pops up from 85 % to full size in about 0.2 seconds.
+- **Move:** the window bends behind the mouse and settles when you let go.
+- **Close:** puffs up a little, then shrinks away.
+- **Change desktops:** they slide over with a soft spring.
+
+### Minimized windows fly into the bar
+
+![A window flies into the counter in the top bar and comes back](pictures/minimize.webp)
+
+The window is gone at once, so nothing makes you wait. Only its picture flies into the counter at the top left, in 0.3 seconds.
+
+### Small ones
+
+- The middle of the bar changes shape with a little bounce when something happens.
+- While music plays, bars move with the sound.
+- The cursor in the terminal stretches after every letter and jump.
+- A wrong password shakes the field and turns it red.
+- With a new wallpaper, all colours fade over to the new ones.
+
+## Bar and panels
+
+The middle of the bar is a clock until something happens. Then it shows it for a moment: volume, brightness, charging, Wi-Fi,
+Bluetooth, keyboard layout, the next song, a finished download or install, and notifications.
+The two accent colours come from your wallpaper and are used for the bar, the window edges and the lock screen.
+
+| Time, music, switches and notifications (Super) | App menu, which also does sums (Super+D) |
+|---|---|
+| ![Panel with calendar, sliders, switches and notifications](pictures/hub.webp) | ![App menu with search](pictures/menu.webp) |
+
+| Switching windows (Alt+Tab) | Files, laid out like the Windows 11 Explorer (Super+E) |
+|---|---|
+| ![Alt+Tab with a small picture of every window](pictures/switcher.webp) | ![File manager](pictures/files.webp) |
+
+- **Windows behave like on Windows:** minimize, snap to the sides, and every app opens again where and how you closed it. A fullscreen app is still fullscreen when you come back to it.
+- **Terminal:** Ctrl+A selects what you typed, Ctrl+C, X and V copy, cut and paste. Ctrl+Shift+C stops a program.
 - **Night light** from 20:00 to 07:00.
+
+## Lock and login screen
+
+| Lock screen (Super+L) | Login screen (`--login`) |
+|---|---|
+| ![Lock screen with clock, weather and battery](pictures/lock-screen.webp) | ![Login screen](pictures/login.webp) |
+
+The lock screen shows time, weather, battery and how long the computer has been on. It only runs while the screen is locked.
+If it ever fails, the normal Hyprland lock screen takes over, so the computer never stays open.
+
+The pictures show the plain dark background you get without a wallpaper.
 
 ## Install
 
@@ -47,12 +100,25 @@ The script updates the system, asks before it installs packages, and moves your 
 | Super+L | Lock |
 | Super+H | All shortcuts |
 
-## Good to know
+## Make it yours
 
-- The keyboard is set to Swiss, Russian and US. Change `kb_layout` in `~/.config/hypr/UserConfigs/user_settings.lua`.
-- Monitors are found automatically. For fixed positions use `~/.config/hypr/UserConfigs/monitors.lua`.
-- No wallpapers are included. Put your own into `~/Pictures/wallpapers` and choose one with Super+W.
-- After changes on my own computer, `./pack.sh` collects the settings again. It stops if it finds anything private.
+After a change to the Hyprland files, save the file and it is used at once. The terminal needs Ctrl+Shift+F5.
+
+| What | Where in `~/.config` |
+|---|---|
+| Less or no jelly | `hypr/UserConfigs/user_animations.lua`: lower `intensity`, or `wobble = { enabled = false }` |
+| All animations off | same file: `animations = { enabled = false }` |
+| Faster burning | `quickshell/lock/Burn.qml`: `duration` in milliseconds |
+| Normal cursor in the terminal | `hypr/UserConfigs/kitty.conf`: the last `cursor_trail` to 0 |
+| Bar colours that are not from the wallpaper | `quickshell/aura/Theme.qml` |
+| Keyboard, set to Swiss, Russian and US | `hypr/UserConfigs/user_settings.lua`: `kb_layout` |
+| Fixed monitor positions, otherwise automatic | `hypr/UserConfigs/monitors.lua` |
+| Your shortcuts | `hypr/UserConfigs/user_keybinds.lua` |
+
+Running `./install.sh` again replaces these files, except for the monitors.
+
+No wallpapers are included. Put your own into `~/Pictures/wallpapers` and choose one with Super+W.
+After changes on my own computer, `./pack.sh` collects the settings again. It stops if it finds anything private.
 
 ## Credits
 

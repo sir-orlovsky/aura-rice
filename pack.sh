@@ -7,7 +7,7 @@ take() { # take PATH [rsync options]: copy ~/PATH, links become real files
   local p=$1; shift; mkdir -p "$new/$(dirname "$p")"
   if [ -d "$HOME/$p" ]; then rsync -rLpt "$@" "$HOME/$p/" "$new/$p/"; else cp -Lp "$HOME/$p" "$new/$p"; fi
 }
-take .config/hypr --exclude='/wallpaper_effects' --exclude='.current_wallpaper*' --exclude='.initial_startup_done' --exclude='/agent-places.lua' --exclude='*.bak'
+take .config/hypr --exclude='/wallpaper_effects' --exclude='/shaders' --exclude='.current_wallpaper*' --exclude='.initial_startup_done' --exclude='/agent-places.lua' --exclude='*.bak'
 take .config/quickshell
 take .config/kitty; take .config/bashrc; take .config/ohmyposh/graphite.toml
 take .config/swaync/images; take .config/swaync/icons; take .config/rofi
