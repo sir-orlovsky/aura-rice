@@ -1,0 +1,12 @@
+[Unit]
+Description=Read the usual apps into memory once, so their first start is quick
+After=aura.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/aura-warm
+Nice=19
+CPUWeight=20
+
+[Install]
+WantedBy=graphical-session.target

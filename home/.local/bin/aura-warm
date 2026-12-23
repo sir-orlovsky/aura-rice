@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Reads the program files of the usual apps into memory once after login (aura-warm.service), so that their first start
+# does not wait for the disk. Linux gives that memory back as soon as anything needs it, and nothing keeps running.
+# Another app: add its folder to the list. Languages and spare graphics drivers are left out, they are never used here.
+shopt -s nullglob
+warm() {
+  find "$@" -type f -size +8k ! -path '*/locales/*' ! -name '*swiftshader*' ! -name 'crash*' -print0 2>/dev/null |
+    xargs -0r cat 2>/dev/null
+}
+libraries() { ldd "$@" 2>/dev/null | awk '$3 ~ /^\// { print $3 }' | sort -u | xargs -r cat 2>/dev/null; }
+{
+  warm /usr/lib/firefox ~/.cache/mozilla/firefox/*/startupCache
+  libraries /usr/lib/firefox/libxul.so /usr/lib/firefox/libmozgtk.so /usr/bin/dolphin /opt/spotify/spotify /usr/lib/electron*/electron \
+    /usr/lib/libgallium-*.so /usr/lib/libavcodec.so
+  warm /usr/bin/dolphin /var/cache/fontconfig /usr/lib/libgallium-*.so /usr/lib/dri /usr/lib/gbm /usr/lib/libvulkan_intel.so /usr/lib/gdk-pixbuf-2.0 \
+    /usr/lib/qt6/plugins/{platforms,wayland-*,imageformats,iconengines,styles,kf6,dolphin} /usr/share/icons/*/icon-theme.cache /usr/share/mime/mime.cache
+  warm /opt/spotify
+  warm /usr/lib/electron*
+  warm ~/.local/opt/teams-for-linux/squashfs-root ~/.local/opt/outlook
+  warm /usr/lib/claude-desktop
+} > /dev/null

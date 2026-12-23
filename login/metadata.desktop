@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=Aura
+Description=Dark glass, one glowing field
+Type=sddm-theme
+Version=1.0
+License=MIT
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=aura
+Theme-API=2.0
+QtVersion=6

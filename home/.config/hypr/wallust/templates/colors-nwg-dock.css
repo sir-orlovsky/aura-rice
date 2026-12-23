@@ -1,0 +1,12 @@
+/* ---- 💫 https://github.com/LinuxBeginnings 💫 ---- */
+/* wallust template - colors-nwg-dock */
+
+@define-color foreground #d6d7d9;
+@define-color background rgba(20,21,23, 0.85);
+@define-color background-alt #141517;
+@define-color cursor #d6d7d9;
+@define-color hovered #a7b5c1;
+@define-color button-background #8b9dab;
+@define-color button-active #899b84;
+@define-color border #a7b5c1;
+@define-color urgent #eeeeef;

@@ -1,0 +1,143 @@
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Widgets
+
+// The middle of the bar. Rests as a clock, turns into whatever is happening, and opens into the hub or the app menu.
+Item {
+    id: root
+    required property string screenName
+    property string mode: ""
+    property var event: null
+    readonly property bool mine: (Hyprland.focusedMonitor?.name ?? screenName) === screenName
+    readonly property string view: mode !== "" ? mode : event ? (event.kind === "note" ? "note" : "event") : "rest"
+    readonly property var size: ({
+        rest: [rest.width + 34, 38], event: [Math.min(560, happening.width + 34), 42], note: [430, 74], hub: [820, 404], launcher: [640, 452]
+    })[view]
+    property real radius: Math.min(height / 2, view === "hub" || view === "launcher" ? 30 : 26)
+    width: size[0]; height: size[1]
+    Behavior on width { SpringAnimation { spring: 3.6; damping: .34; epsilon: .3 } }
+    Behavior on height { SpringAnimation { spring: 3.6; damping: .36; epsilon: .3 } }
+
+    Connections {
+        target: Sys
+        enabled: root.mine
+        function onSay(event) {
+            if (root.mode !== "") return
+            root.event = event
+            over.interval = event.hold ?? 1500
+            over.restart()
+        }
+    }
+    Timer { id: over; onTriggered: noteHover.hovered ? restart() : root.event = null }
+    onModeChanged: if (mode !== "") event = null
+
+    Glass {
+        anchors.fill: parent
+        radius: root.radius
+        glow: root.view === "rest" ? .20 : .28
+        live: root.event !== null || Sys.busy !== ""
+        endless: Sys.busy !== ""
+        tone: root.event?.color ?? Theme.a1
+        tone2: root.event?.color ?? Theme.a2
+    }
+
+    component Face: Item {      // one state of the island; faces swap by growing in and shrinking out
+        property bool on: false
+        anchors.centerIn: parent
+        opacity: on ? 1 : 0
+        scale: on ? 1 : .82
+        visible: opacity > .01
+        Behavior on opacity { NumberAnimation { duration: on ? 190 : 90; easing.type: Easing.OutCubic } }
+        Behavior on scale { SpringAnimation { spring: 4.5; damping: .36 } }
+    }
+
+    Item {
+        anchors.fill: parent
+        clip: true
+
+        Face {
+            id: rest
+            on: root.view === "rest"
+            width: restRow.width; height: 38
+            Row {
+                id: restRow
+                height: parent.height; spacing: 10
+                Bars { visible: Sys.playing; anchors.verticalCenter: parent.verticalCenter }
+                Spinner { visible: Sys.busy !== ""; anchors.verticalCenter: parent.verticalCenter }
+                Label { visible: Sys.busy !== ""; height: parent.height; text: Sys.busy; font.pixelSize: 13 }
+                Label { height: parent.height; text: Qt.formatDateTime(clock.date, "HH:mm"); font.pixelSize: 17; font.weight: 600; font.features: ({ tnum: 1 }) }
+                Label { visible: Sys.busy === ""; height: parent.height; text: Qt.locale("en_GB").toString(clock.date, "ddd d MMM"); font.pixelSize: 13; color: Theme.muted }
+            }
+        }
+
+        Face {
+            id: happening
+            on: root.view === "event"
+            property var e: null
+            Connections { target: root; function onEventChanged() { if (root.event && root.event.kind !== "note") happening.e = root.event } }
+            width: eventRow.width; height: 42
+            Row {
+                id: eventRow
+                height: parent.height; spacing: 12
+                Sym { height: parent.height; name: happening.e?.icon ?? ""; size: 20; color: happening.e?.color ?? Theme.a2 }
+                Rectangle {
+                    visible: !!happening.e?.badge
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: badge.implicitWidth + 14; height: 22; radius: 8; color: Theme.ink
+                    Label { id: badge; anchors.centerIn: parent; text: happening.e?.badge ?? ""; color: "#0a0c12"; font.weight: 700; font.pixelSize: 13 }
+                }
+                Label { visible: happening.e?.kind === "text"; height: parent.height; text: happening.e?.text ?? ""; width: Math.min(implicitWidth, 440) }
+                Item {
+                    visible: happening.e?.kind === "level"
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 190; height: 6
+                    Rectangle { anchors.fill: parent; radius: 3; color: Theme.hover }
+                    Rectangle {
+                        height: parent.height; radius: 3
+                        width: Math.max(6, parent.width * (happening.e?.value ?? 0))
+                        Behavior on width { SpringAnimation { spring: 5; damping: .42 } }
+                        gradient: Gradient { orientation: Gradient.Horizontal
+                            GradientStop { position: 0; color: Theme.a1 } GradientStop { position: 1; color: Theme.a2 } }
+                    }
+                }
+                Label { visible: happening.e?.kind === "level"; height: parent.height; width: 30; horizontalAlignment: Text.AlignRight; text: Math.round((happening.e?.value ?? 0) * 100); font.features: ({ tnum: 1 }); font.weight: 600 }
+            }
+        }
+
+        Face {
+            on: root.view === "note"
+            width: 430; height: 74
+            property var note: null
+            id: noteFace
+            Connections { target: root; function onEventChanged() { if (root.event?.kind === "note") noteFace.note = root.event.note } }
+            NoteCard { anchors.fill: parent; anchors.margins: 6; note: noteFace.note; plain: true; onDone: root.event = null }
+            HoverHandler { id: noteHover }
+        }
+
+        Loader {
+            anchors.centerIn: parent
+            active: root.mode === "hub" || opacity > .01
+            focus: root.mode === "hub"
+            visible: root.mode !== "launcher"      // typing goes straight to the app search
+            opacity: root.mode === "hub" ? 1 : 0
+            scale: root.mode === "hub" ? 1 : .86
+            Behavior on opacity { NumberAnimation { duration: root.mode === "hub" ? 260 : 110 } }
+            Behavior on scale { SpringAnimation { spring: 4; damping: .4 } }
+            sourceComponent: Hub {}
+        }
+        Loader {
+            anchors.centerIn: parent
+            active: root.mode === "launcher" || opacity > .01
+            focus: root.mode === "launcher"
+            opacity: root.mode === "launcher" ? 1 : 0
+            scale: root.mode === "launcher" ? 1 : .86
+            Behavior on opacity { NumberAnimation { duration: root.mode === "launcher" ? 220 : 110 } }
+            Behavior on scale { SpringAnimation { spring: 4; damping: .4 } }
+            sourceComponent: Launcher {}
+        }
+    }
+
+    SystemClock { id: clock; precision: SystemClock.Minutes }
+    MouseArea { anchors.fill: parent; enabled: root.view === "rest" || root.view === "event"; onClicked: Shell.toggle("hub"); onWheel: wheel => Sys.setVolume(Sys.volume + wheel.angleDelta.y / 120 * .05) }
+}

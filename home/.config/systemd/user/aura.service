@@ -1,0 +1,11 @@
+[Unit]
+Description=Aura: top bar, island, notifications, app menu and Alt+Tab
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/qs -c aura --no-color
+Restart=always
+RestartSec=1
+# Restarting the bar must never close an app that was opened from it.
+KillMode=process
+OOMPolicy=continue

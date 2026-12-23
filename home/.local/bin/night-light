@@ -1,0 +1,12 @@
+#!/bin/sh
+# Warmer colours in the evening. night-light [auto|toggle|on|off]; the timer runs "auto" at 20:00 and 07:00.
+# hyprsunset only runs while the light is on, so it needs no memory during the day.
+unit=night-light.service
+case "${1:-toggle}" in
+  auto) h=$(date +%H); if [ "$h" -ge 20 ] || [ "$h" -lt 7 ]; then a=start; else a=stop; fi ;;
+  on) a=start ;;
+  off) a=stop ;;
+  toggle) if systemctl --user -q is-active $unit; then a=stop; else a=start; fi ;;
+  *) echo "Use: night-light [auto|toggle|on|off]" >&2; exit 2 ;;
+esac
+exec systemctl --user $a $unit

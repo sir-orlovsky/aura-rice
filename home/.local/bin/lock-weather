@@ -1,0 +1,29 @@
+#!/bin/sh
+# Weather for the lock screen, which calls this once a minute, so it only runs while the screen is locked.
+# Prints three lines: icon, weather, details.
+# Gets new weather from open-meteo.com when the saved one is older than 15 minutes; older than 3 hours is never shown.
+# The place: install.sh --city NAME writes it here. Empty: no weather.
+place=''
+file=${XDG_CACHE_HOME:-$HOME/.cache}/aura-weather
+age() { echo $(($(date +%s) - $(stat -c %Y "$file" 2>/dev/null || echo 0))); }
+get() { curl -fs --max-time 4 "$1?$place&current=$2"; }
+if [ "$(age)" -gt 900 ]; then
+  { get https://api.open-meteo.com/v1/forecast temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day \
+      && { get https://air-quality-api.open-meteo.com/v1/air-quality european_aqi || echo '{}'; }; } | jq -ers '
+    def r: tonumber | round | if . == 0 then 0 else . end;
+    .[0].current as $w | .[1].current.european_aqi as $air | ($w.weather_code | r) as $c | ($w.is_day == 1) as $day
+    | (if $c <= 1 then (if $day then ["\ue30d"] else ["\ue32b"] end) + [if $c == 0 then "Clear" else "Mostly clear" end]
+       elif $c == 2 then [(if $day then "\ue302" else "\ue37e" end), "Partly cloudy"]
+       elif $c == 3 then ["\ue312", "Cloudy"]
+       elif $c <= 48 then ["\ue313", "Fog"]
+       elif $c <= 55 then ["\ue31b", "Drizzle"]
+       elif $c <= 57 or $c == 66 or $c == 67 then ["\ue3ad", "Freezing rain"]
+       elif $c <= 65 then ["\ue318", (if $c == 61 then "Light rain" elif $c == 63 then "Rain" else "Heavy rain" end)]
+       elif $c <= 77 or $c == 85 or $c == 86 then ["\ue31a", (if $c == 71 or $c == 85 then "Light snow" elif $c == 75 or $c == 86 then "Heavy snow" else "Snow" end)]
+       elif $c <= 82 then ["\ue319", "Showers"]
+       else ["\ue31d", "Thunderstorm"] end) as [$icon, $sky]
+    | $icon, "\($w.temperature_2m | r)°  \($sky)",
+      "Feels like \($w.apparent_temperature | r)°   Wind \($w.wind_speed_10m | r) km/h   Humidity \($w.relative_humidity_2m | r)%\(if $air then "   AQI \($air | r)" else "" end)"
+  ' > "$file.new" 2>/dev/null && mv -f "$file.new" "$file" || rm -f "$file.new"
+fi
+if [ "$(age)" -lt 10800 ]; then cat "$file"; fi

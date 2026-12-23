@@ -1,0 +1,8 @@
+#!/bin/sh
+# Dolphin with its own colours, font and style (~/.config/kdeglobals), whatever the rest of the session sets for Qt programs.
+# Without Dolphin the old file manager opens instead.
+if command -v dolphin >/dev/null; then
+  exec env QT_QPA_PLATFORMTHEME=kde KDE_SESSION_VERSION=6 QT_STYLE_OVERRIDE=Breeze dolphin "$@"
+fi
+[ "${1:-}" = --daemon ] && exec nautilus --gapplication-service
+exec nautilus "$@"

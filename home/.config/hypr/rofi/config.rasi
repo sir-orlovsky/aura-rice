@@ -1,0 +1,2 @@
+configuration { modi: "drun,run"; show-icons: true; drun-display-format: "{name}"; display-drun: "Apps"; }
+@theme "~/.config/hypr/rofi/themes/Graphite.rasi"

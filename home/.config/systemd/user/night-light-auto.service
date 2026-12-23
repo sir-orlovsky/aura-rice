@@ -1,0 +1,6 @@
+[Unit]
+Description=Night light: on or off for this time of day
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/night-light auto

@@ -1,0 +1,12 @@
+/* ---- 💫 https://github.com/LinuxBeginnings 💫 ---- */  
+ /* wallust template - colors-swaync */
+
+@define-color text #d6d7d9;
+@define-color background rgba(20,21,23,0.25);
+@define-color background-alt #141517;
+@define-color cursor #d6d7d9;
+@define-color hovered #a7b5c1;
+@define-color button-background #8faaa9;
+@define-color button-active #899b84;
+@define-color border #c18480;
+@define-color urgent #eeeeef;

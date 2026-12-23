@@ -1,0 +1,12 @@
+# /* ---- 💫 https://github.com/LinuxBeginnings 💫 ---- */  #
+# wallust configuration - kitty only
+
+backend = "fastresize"
+color_space = "labmixed"
+palette = "dark16"
+# Preserve the subtle shades in the current monochrome wallpaper.
+threshold = 1
+
+[templates]
+kitty.template = 'colors-kitty.conf'
+kitty.target = '~/.config/hypr/UserConfigs/kitty-themes/01-Wallust.conf'

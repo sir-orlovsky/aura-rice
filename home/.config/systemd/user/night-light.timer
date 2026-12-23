@@ -1,0 +1,10 @@
+[Unit]
+Description=Night light from 20:00 to 07:00
+
+[Timer]
+OnCalendar=*-*-* 07,20:00:00
+AccuracySec=1min
+Unit=night-light-auto.service
+
+[Install]
+WantedBy=timers.target

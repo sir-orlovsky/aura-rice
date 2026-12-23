@@ -1,0 +1,12 @@
+* { font: "JetBrains Mono 11"; background-color: transparent; text-color: #dcdce2; }
+window { location: center; anchor: center; width: 940px; border: 1px; border-color: #414148; border-radius: 22px; background-color: #141417f5; padding: 22px; }
+mainbox { children: [inputbar, message, listview]; spacing: 15px; }
+inputbar { children: [prompt, entry]; spacing: 10px; padding: 10px; border-radius: 10px; background-color: #242429; }
+prompt { text-color: #a0a0ad; }
+entry { placeholder: "Search windows…"; }
+textbox { text-color: #90909c; }
+listview { lines: 3; columns: 3; fixed-height: false; scrollbar: false; spacing: 12px; cycle: true; }
+element { orientation: vertical; padding: 20px 14px; spacing: 16px; border-radius: 14px; background-color: #242429; }
+element selected { background-color: #484850; border: 2px; border-color: #dcdce2; }
+element-icon { size: 56px; horizontal-align: 0.5; }
+element-text { horizontal-align: 0.5; vertical-align: 0.5; }

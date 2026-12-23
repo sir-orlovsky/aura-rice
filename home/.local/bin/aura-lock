@@ -1,0 +1,26 @@
+#!/bin/bash
+# Locks the screen with the Aura lock screen (~/.config/quickshell/lock). hypridle.conf calls this.
+# If that program does not lock within 3 seconds or ever stops without the right password, hyprlock takes over.
+exec 9> "$XDG_RUNTIME_DIR/aura-lock.busy"; locked() { ! hyprctl locked -j | grep -q false; }
+if ! flock -n 9; then            # one is running already: fine if the screen is locked, or if it is just starting or saying goodbye
+  locked && exit 0; sleep 1; locked && exit 0
+  pkill -f '^qs -c lock '; flock -w 2 9 || exec hyprlock
+fi
+pidof -q hyprlock && exit 0
+export AURA_LOCK_DIR; AURA_LOCK_DIR=$(mktemp -d -p "$XDG_RUNTIME_DIR" aura-lock.XXXXXX) || exec hyprlock   # only in memory, only for this user
+trap 'rm -rf "$AURA_LOCK_DIR"' EXIT
+# no burning when the laptop is about to sleep: the desktop must not be visible on waking up
+case $(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager PreparingForSleep 2>/dev/null) in *true*) export AURA_LOCK_BURN=0;; esac
+if [ "${AURA_LOCK_BURN:-1}" != 0 ]; then
+  { for s in $(hyprctl monitors -j | jq -r '.[].name'); do grim -o "$s" -t ppm "$AURA_LOCK_DIR/$s.ppm" & done; wait; touch "$AURA_LOCK_DIR/shot"; } 9>&- 2>/dev/null &
+else touch "$AURA_LOCK_DIR/shot"; fi
+qs -c lock --no-color 9>&- > "$AURA_LOCK_DIR/log" 2>&1 & face=$!
+for _ in $(seq 60); do [ -e "$AURA_LOCK_DIR/locked" ] && break; kill -0 $face 2>/dev/null || break; sleep .05; done
+[ -e "$AURA_LOCK_DIR/locked" ] || kill -9 $face 2>/dev/null
+( sleep 2; rm -f "$AURA_LOCK_DIR"/*.ppm ) 9>&- &
+wait $face
+if [ ! -e "$AURA_LOCK_DIR/unlocked" ]; then
+  pidof -q hyprlock && exit 0
+  [ -e "$AURA_LOCK_DIR/locked" ] && ! locked && exit 0      # another lock program took over and has unlocked the screen
+  cp "$AURA_LOCK_DIR/log" "${XDG_CACHE_HOME:-$HOME/.cache}/aura-lock.log" 2>/dev/null; hyprlock 9>&-
+fi

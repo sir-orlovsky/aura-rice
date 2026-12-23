@@ -1,0 +1,10 @@
+* { font: "JetBrains Mono 11"; background-color: transparent; text-color: #dcdce2; }
+window { location: center; anchor: center; width: 760px; border: 1px; border-color: #414148; border-radius: 22px; background-color: #141417f5; padding: 18px; }
+mainbox { children: [message, listview]; spacing: 14px; }
+message { background-color: transparent; }
+textbox { horizontal-align: 0.5; text-color: #90909c; }
+listview { layout: vertical; lines: 1; columns: 6; fixed-height: false; scrollbar: false; spacing: 8px; cycle: true; }
+element { orientation: vertical; padding: 14px 6px; spacing: 12px; border-radius: 14px; background-color: #222227; }
+element selected { background-color: #484850; }
+element-icon { size: 42px; horizontal-align: 0.5; }
+element-text { horizontal-align: 0.5; vertical-align: 0.5; }

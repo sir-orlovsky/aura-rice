@@ -1,0 +1,15 @@
+@import 'colors.css';
+/* Graphite */
+@define-color accent_bg_color #555a63;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #b8bdc7;
+@define-color theme_selected_bg_color #4b5059;
+@define-color theme_selected_fg_color #ffffff;
+@define-color window_bg_color #191a1d;
+@define-color window_fg_color #dedfe3;
+@define-color view_bg_color #141517;
+@define-color view_fg_color #dedfe3;
+@define-color headerbar_bg_color #222429;
+@define-color headerbar_fg_color #dedfe3;
+selection { background-color: #4b5059; color: #ffffff; }
+button.suggested-action, switch:checked { background-image: none; background-color: #555a63; color: #ffffff; }

@@ -1,0 +1,10 @@
+[Unit]
+Description=Night light: warmer colours
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/hyprsunset -t 4600
+ExecStop=-/usr/bin/hyprctl hyprsunset identity
+ExecStop=-/usr/bin/sleep 0.6
+Restart=on-failure
+RestartSec=5

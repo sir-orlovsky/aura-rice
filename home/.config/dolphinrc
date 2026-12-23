@@ -1,0 +1,31 @@
+MenuBar=Disabled
+
+[DetailsMode]
+ExpandableFolders=false
+HighlightEntireRow=true
+IconSize=22
+PreviewSize=22
+
+[General]
+BrowseThroughArchives=true
+ConfirmClosingMultipleTabs=false
+GlobalViewProps=true
+RememberOpenedTabs=false
+ShowFullPath=false
+ShowSelectionToggle=false
+ShowStatusBar=FullWidth
+ShowZoomSlider=false
+Version=202
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=22
+
+[MainWindow]
+MenuBar=Disabled
+
+[PlacesPanel]
+IconSize=22
+
+[UiSettings]
+ColorScheme=Aura
