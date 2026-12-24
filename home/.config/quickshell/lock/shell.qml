@@ -11,7 +11,7 @@ ShellRoot {
     id: root
     settings.watchFiles: false
     readonly property string run: Quickshell.env("AURA_LOCK_DIR")      // private folder in memory: pictures of the screens, marks for aura-lock
-    readonly property bool burn: Quickshell.env("AURA_LOCK_BURN") !== "0"
+    readonly property bool burn: Quickshell.env("AURA_LOCK_BURN") !== "0"      // while locking; off before sleep. Unlocking always burns.
     property bool ready: false
     property bool leaving: false
 
@@ -104,14 +104,14 @@ ShellRoot {
     property bool open: false
     property int copies: 0
     property int burnt: 0
-    function leave() { if (leaving) return; leaving = true; if (burn) late.start(); else free() }
+    function leave() { if (leaving) return; leaving = true; late.start() }
     function free() { if (open) return; open = true; lock.locked = false; done.running = true }
     onCopiesChanged: if (copies >= Quickshell.screens.length) free()
     onBurntChanged: if (burnt >= Quickshell.screens.length) Qt.quit()
     Timer { id: late; interval: 700; onTriggered: root.free() }
-    Process { id: done; command: ["sh", "-c", "touch \"$AURA_LOCK_DIR/unlocked\""]; onExited: root.burn ? end.start() : Qt.quit() }
+    Process { id: done; command: ["sh", "-c", "touch \"$AURA_LOCK_DIR/unlocked\""]; onExited: end.start() }
     Timer { id: end; interval: 1800; onTriggered: Qt.quit() }
-    Variants { model: root.leaving && root.burn ? Quickshell.screens : []
+    Variants { model: root.leaving ? Quickshell.screens : []
         PanelWindow { id: over
             required property var modelData
             screen: modelData
