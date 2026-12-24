@@ -147,12 +147,13 @@ Item {
             anchors.bottom: parent.bottom
             width: parent.width; spacing: 9
             Repeater {
-                model: [["Processor", Sys.cpu], ["Memory", Sys.ram]]
+                model: [["Processor", Sys.cpu, Sys.heat], ["Memory", Sys.ram, 0]]
                 delegate: Item {
                     id: gauge
                     required property var modelData
                     width: gauges.width; height: 20
                     Label { text: gauge.modelData[0]; font.pixelSize: 12; color: Theme.muted }
+                    Label { anchors { right: parent.right; rightMargin: 40 } visible: gauge.modelData[2] > 0; text: Math.round(gauge.modelData[2]) + "°C"; font.pixelSize: 12; font.features: ({ tnum: 1 }) }
                     Label { anchors.right: parent.right; text: Math.round(gauge.modelData[1] * 100) + "%"; font.pixelSize: 12; font.features: ({ tnum: 1 }) }
                     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 3; radius: 2; color: Theme.faint
                         Rectangle { height: 3; radius: 2; color: gauge.modelData[1] > .85 ? Theme.warn : Theme.a2; width: parent.width * gauge.modelData[1]; Behavior on width { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } } } }

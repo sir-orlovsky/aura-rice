@@ -163,6 +163,7 @@ Singleton {
     // load, only while somebody looks at it
     property real cpu: 0
     property real ram: 0
+    property real heat: 0     // processor, in degrees; 0 = no sensor found
     property var last: [0, 0]
     readonly property bool watching: Shell.mode === "hub"
     FileView {
@@ -177,5 +178,11 @@ Singleton {
         id: mem; path: "/proc/meminfo"; preload: root.watching
         onLoaded: { const m = k => +(text().match(new RegExp(k + ":\\s+(\\d+)"))?.[1] ?? 0); root.ram = 1 - m("MemAvailable") / Math.max(1, m("MemTotal")) }
     }
-    Timer { interval: 1200; repeat: true; triggeredOnStart: true; running: root.watching; onTriggered: { stat.reload(); mem.reload() } }
+    Process {     // the number of the sensor changes between starts, its name does not (Intel, AMD)
+        running: true
+        command: ["sh", "-c", "for h in /sys/class/hwmon/hwmon*; do read -r n < $h/name; case $n in coretemp|k10temp|zenpower) echo $h/temp1_input; exit;; esac; done"]
+        stdout: StdioCollector { onStreamFinished: sensor.path = text.trim() }
+    }
+    FileView { id: sensor; preload: root.watching; onLoaded: root.heat = Number(text()) / 1000 }
+    Timer { interval: 1200; repeat: true; triggeredOnStart: true; running: root.watching; onTriggered: { stat.reload(); mem.reload(); if (sensor.path) sensor.reload() } }
 }
