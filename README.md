@@ -89,6 +89,11 @@ Leave it out if others can reach the computer or log in over the network. Back w
 `--sleep-fix` is for laptops with cloud folders mounted by rclone. If a program reads such a folder while the laptop goes to sleep,
 systemd can hang with a dead keyboard and the screen still on. With the fix, folders that something still waits for after 2 seconds are
 disconnected first. Let the service that mounts them use `Restart=always`, then they come back by themselves.
+It also helps if the screen stays black after the desktop has closed, or if a second login screen shows up after opening the lid. On some
+laptops part of the time asleep counts as "does not answer", and systemd then kills its own sign-in service (logind) on waking up. To check:
+`journalctl | grep "Watchdog timeout"`. The option switches that timer off for system services; the price is that a service that really
+hangs is no longer restarted by itself.
+
 Back with `sudo ./system/sleep-fix.sh --undo`.
 
 The script updates the system, asks before it installs packages, and moves your old settings aside.

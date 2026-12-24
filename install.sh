@@ -2,7 +2,8 @@
 # Installs the Aura desktop on Arch Linux. Run it as your normal user, it asks before it installs packages.
 #   ./install.sh [--wallpaper PICTURE] [--city NAME] [--login] [--quick-password] [--sleep-fix] [--no-packages]
 #   --quick-password: no pause after a wrong password, and no 10 minute block after three. Easier, but less protected.
-#   --sleep-fix: the laptop cannot hang while going to sleep because a program waits for a cloud folder (rclone).
+#   --sleep-fix: the laptop cannot hang while going to sleep because a program waits for a cloud folder (rclone), and
+#     systemd no longer kills the sign-in service (logind) after sleep, which could end in a black screen.
 #   ./install.sh --undo     puts your old settings back
 # Running it again updates the settings and keeps your wallpaper, monitors and weather place.
 set -euo pipefail
