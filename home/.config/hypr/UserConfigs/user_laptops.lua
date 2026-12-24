@@ -312,12 +312,23 @@ if hl and hl.on then
   end)
 end
 
+-- The laptop needs a second or two to fall asleep. With the lid closed its screen is black until then.
+-- aura-lock calls this as soon as the screen is locked. The lid is looked at right here, so an open laptop never goes black.
+function darken_closed_laptop()
+  local connected = get_connected_monitors()
+  if #connected == 1 and is_internal(connected[1]) and is_lid_closed() then
+    hl.dispatch(hl.dsp.dpms({ action = "off" }))
+  end
+end
+
 -- Lid switch triggers
 -- "locked": also while the screen is locked, otherwise opening the lid would not switch the screen back on.
 hl.bind("switch:on:Lid Switch", function()
   apply_laptop_monitor_layout(true)
+  hl.timer(darken_closed_laptop, { timeout = 1500, type = "oneshot" }) -- if it is not going to sleep
 end, { locked = true })
 
 hl.bind("switch:off:Lid Switch", function()
   apply_laptop_monitor_layout(true)
+  hl.dispatch(hl.dsp.dpms({ action = "on" }))
 end, { locked = true })

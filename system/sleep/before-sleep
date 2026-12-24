@@ -1,0 +1,20 @@
+#!/bin/sh
+# Runs as root right before the laptop sleeps (systemd-suspend.service).
+# A program waiting for a cloud folder cannot be paused, and then the laptop hangs with a dead keyboard instead of sleeping.
+# Give it 2 seconds, then disconnect the cloud folders. The programs behind them connect again by themselves; waiting uploads stay.
+# If something still cannot be paused: give up after 5 seconds instead of 20, so that the laptop can be used again.
+echo 5000 > /sys/power/pm_freeze_timeout 2>/dev/null
+
+waiting() { grep -qs request_wait_answer /proc/[0-9]*/task/*/wchan; }
+i=0
+while waiting; do
+  i=$((i + 1))
+  if [ $i -gt 20 ]; then
+    [ -d /sys/fs/fuse/connections/. ] || exit 0
+    awk '/ - fuse\.rclone / { split($3, n, ":"); print n[1] * 1048576 + n[2] }' /proc/self/mountinfo | sort -u |
+      while read -r id; do echo 1 > "/sys/fs/fuse/connections/$id/abort"; done
+    echo "A program was waiting for a cloud folder. The cloud folders were disconnected so that the laptop can sleep."
+    exit 0
+  fi
+  sleep .1
+done

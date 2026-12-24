@@ -14,7 +14,8 @@ My Arch Linux desktop: Hyprland with a dark glass look, one floating bar and qui
 
 Nine holes open at random places, grow with ragged edges and leave the lock screen behind. After the right password the lock
 screen burns away the same way and leaves the desktop. Locking takes 1.25 seconds, unlocking 0.7, and it looks different every time.
-The screen is already locked while it burns. When the laptop goes to sleep the burning is left out, so the desktop never shows on waking up.
+The screen is already locked while it burns. When the laptop goes to sleep the burning is left out, so the desktop never shows on waking up,
+and with the lid closed the screen goes black as soon as it is locked.
 
 ### Windows are made of jelly
 
@@ -84,6 +85,11 @@ Add `--login` for the matching login screen. Then log out, choose Hyprland and l
 `--quick-password` removes the 2 second pause after a wrong password on the lock and login screens, and the 10 minute block after
 three wrong ones everywhere, `sudo` too. It is easier, but whoever sits at the keyboard can try as many passwords as they like.
 Leave it out if others can reach the computer or log in over the network. Back with `sudo ./system/quick-password.sh --undo`.
+
+`--sleep-fix` is for laptops with cloud folders mounted by rclone. If a program reads such a folder while the laptop goes to sleep,
+systemd can hang with a dead keyboard and the screen still on. With the fix, folders that something still waits for after 2 seconds are
+disconnected first. Let the service that mounts them use `Restart=always`, then they come back by themselves.
+Back with `sudo ./system/sleep-fix.sh --undo`.
 
 The script updates the system, asks before it installs packages, and moves your old settings aside.
 `./install.sh --undo` puts them back. Packages stay installed.

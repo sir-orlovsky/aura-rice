@@ -33,6 +33,7 @@ grep -rlIF "$HOME" "$new" | while read -r f; do sed -i "s#$HOME#@HOME@#g" "$f"; 
 mkdir -p "$new.login"; trap 'rm -rf "$new" "$new.login" "$new.system"' EXIT
 rsync -rLpt --exclude=background.jpg ~/projects/desktop-setup/sddm/aura/ "$new.login/"
 mkdir -p "$new.system/pam"; cp -Lp ~/projects/desktop-setup/quick-password.sh "$new.system/"; cp -Lp ~/projects/desktop-setup/pam/aura-lock "$new.system/pam/"
+mkdir -p "$new.system/sleep"; cp -Lp ~/projects/desktop-setup/sleep-fix.sh "$new.system/"; cp -Lp ~/projects/desktop-setup/sleep/before-sleep "$new.system/sleep/"
 
 # --- nothing private, no pictures that are wallpapers
 bad=0; words=~/.config/aura-rice-private; [ -s "$words" ] || { echo "STOPPED: $words is missing" >&2; exit 1; }

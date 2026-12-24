@@ -176,6 +176,7 @@ hl.config({
     -- vrr 0, disable, vrr 1, always on, vrr 2, on at full screen
     vrr = 0,
     mouse_move_enables_dpms = true,
+    key_press_enables_dpms = true,
     enable_swallow = false,
     swallow_regex = "^(kitty)$",
     focus_on_activate = false,
