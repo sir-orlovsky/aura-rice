@@ -85,25 +85,42 @@ local function enabled()
 end
 
 -- A fullscreen or maximized window becomes normal as soon as another one gets the focus. Remember that it was, so
--- choosing it again (Alt+Tab, top bar, Super+Z) makes it fullscreen again. Leaving fullscreen yourself forgets it.
+-- choosing it again (Alt+Tab, top bar, Super+Z) or closing the window that took over makes it fullscreen again.
+-- Leaving fullscreen yourself forgets it. lost[address] = { mode, by = the window that took over, x, y, w, h }.
+-- The mode is also kept as a tag on the window, so a reload does not forget it.
 local full, lost = {}, {}
+local WAS = "was-full-"
+local taken_over
+local function forget(address)
+  if lost[address] and find(address) then
+    hl.dispatch(hl.dsp.window.tag({ tag = "-" .. WAS .. lost[address].mode, window = "address:" .. address }))
+  end
+  lost[address] = nil
+end
 local function note_fullscreen(window)
   local address, mode = window.address, window.fullscreen or 0
   if mode ~= 0 then
-    full[address], lost[address] = mode, nil
+    full[address] = mode
+    forget(address)
   elseif full[address] then
     mode, full[address] = full[address], nil
     -- The focus moves right after this event; only then is it clear who ended the fullscreen.
     hl.timer(function()
       local active = hl.get_active_window()
       if find(address) and not (active and active.address == address) then
-        lost[address] = mode
+        taken_over(address, mode, active)
       end
     end, { timeout = 1, type = "oneshot" })
   end
 end
 for _, window in ipairs(hl.get_windows()) do
   note_fullscreen(window)
+  for _, tag in ipairs(type(window.tags) == "table" and window.tags or { window.tags }) do
+    local mode = tostring(tag):match("^was%-full%-(%d)")
+    if mode then
+      lost[window.address] = { mode = tonumber(mode) }
+    end
+  end
 end
 hl.on("window.fullscreen", function(window)
   if window then
@@ -160,6 +177,18 @@ local function ordinary_float(window)
     end
   end
   return true
+end
+
+-- A new fixed window cannot open in front of a big windowed one, so that one shrinks. Put it behind instead of leaving it small on top.
+taken_over = function(address, mode, active)
+  hl.dispatch(hl.dsp.window.tag({ tag = "+" .. WAS .. mode, window = "address:" .. address }))
+  local window = find(address)
+  lost[address] = { mode = mode, by = active and active.address, x = window.at.x, y = window.at.y, w = window.size.x, h = window.size.y }
+  if active and not active.floating and on_desktop(active) and on_desktop(window) and active.workspace.id == window.workspace.id
+    and ordinary_float(window) and enabled() then
+    remember(window)
+    send(window, UNDERLAY .. window.workspace.id)
+  end
 end
 
 local function tuck(tile)
@@ -235,9 +264,9 @@ function desktop.focus(address)
     return
   end
   raise(window)
-  local mode = lost[address]
+  local mode = lost[address] and lost[address].mode
   if mode then
-    lost[address] = nil
+    forget(address)
     hl.dispatch(hl.dsp.window.fullscreen({ window = select(window), mode = mode == 1 and "maximized" or "fullscreen", action = "set" }))
   end
   window = find(address)
@@ -247,6 +276,39 @@ function desktop.focus(address)
     tuck(window)
   end
 end
+
+-- The window that took over is gone: the big one comes back, unless you have moved it or are busy in another window.
+local function make_way(gone, was_active)
+  for address, was in pairs(lost) do
+    if was.by == gone then
+      hl.timer(function()
+        local window, active = find(address), hl.get_active_window()
+        if not window or lost[address] ~= was then
+          return
+        elseif not was_active then
+          was.by = active and active.address
+          return
+        end
+        local here = current_desktop()
+        if underlay_of(window) == here or (on_desktop(window) and window.workspace.id == here and (not window.floating
+          or (window.at.x == was.x and window.at.y == was.y and window.size.x == was.w and window.size.y == was.h))) then
+          desktop.focus(address)
+        end
+      end, { timeout = 40, type = "oneshot" })
+    end
+  end
+end
+local now, before_now -- the window with the keyboard, and the one before
+hl.on("window.active", function(window)
+  if window and window.address ~= now then
+    now, before_now = window.address, now
+  end
+end)
+hl.on("window.close", function(window)
+  if window then
+    make_way(window.address, now == window.address)
+  end
+end)
 
 function desktop.minimize(address)
   local window = address and find(address) or (not address and hl.get_active_window()) or nil
@@ -264,7 +326,9 @@ function desktop.minimize(address)
   end
   -- Aura draws the window flying into the top bar; the window itself is gone at once.
   hl.dispatch(hl.dsp.event(string.format("aura minimized %s %d %d %d %d", window.address, x, y, w, h)))
+  local was_active = now == window.address
   send(window, MINIMIZED)
+  make_way(window.address, was_active)
 end
 
 local function put_away()

@@ -21,6 +21,8 @@ mkdir -p "$new/.local/state"; { echo '[State]'; grep -m1 '^State=' ~/.local/stat
 
 # --- what only fits this laptop
 sed -i -E '/^hl\.workspace_rule\(\{.*monitor = "desc:/d; /^-- Pin workspaces 1-3 to monitors/,/^-- keeps working even if/d' "$new/.config/hypr/UserConfigs/workspaces.lua"
+# the size of my own screen
+sed -i -e "/^-- The laptop's own screen at/d" -e '/^hl\.monitor({ output = "eDP-1"/d' "$new/.config/hypr/UserConfigs/monitors.lua"; sed -i -z 's/\n\n*$/\n/' "$new/.config/hypr/UserConfigs/monitors.lua"
 sed -i "s/^-- Desktops 1-3 belong to the external monitors above, so Hyprland starts/-- If desktops 1-3 belong to external monitors, Hyprland starts/" "$new/.config/hypr/UserConfigs/workspaces.lua"
 sed -i -e '/^-- hypr-computer: each agent/d' -e '/agent-places\.lua/d' "$new/.config/hypr/UserConfigs/user_window_rules.lua"
 sed -i -E "s/^place='.*'/place=''/; s/^# Another place: .*/# The place: install.sh --city NAME writes it here. Empty: no weather./" "$new/.local/bin/lock-weather"

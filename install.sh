@@ -82,7 +82,7 @@ if ! grep -qs '^# >>> aura >>>$' "$HOME/.bashrc" && ! grep -qs 'config/bashrc' "
 fi
 fc-cache -f "$HOME/.local/share/fonts" || true
 if command -v gsettings >/dev/null; then g='gsettings set org.gnome.desktop.interface'
-  { $g gtk-theme adw-gtk3-dark; $g icon-theme Fluent-Explorer; $g cursor-theme Bibata-Modern-Ice; $g cursor-size 24; $g color-scheme prefer-dark; } 2>/dev/null || true; fi
+  { $g gtk-theme adw-gtk3-dark; $g icon-theme Fluent-Explorer; $g cursor-theme Bibata-Modern-Ice; $g cursor-size 20; $g font-name 'Adwaita Sans 9'; $g document-font-name 'Noto Sans 9'; $g monospace-font-name 'Hack 9'; $g color-scheme prefer-dark; } 2>/dev/null || true; fi
 systemctl --user daemon-reload 2>/dev/null && systemctl --user enable night-light.timer aura-warm.service hyprpolkitagent.service 2>/dev/null || echo "NOTE: log in once, then run: systemctl --user enable night-light.timer aura-warm.service hyprpolkitagent.service"
 
 if [ $login = 1 ]; then

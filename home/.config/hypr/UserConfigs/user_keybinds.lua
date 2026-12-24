@@ -167,7 +167,8 @@ bind("SUPER", "O", exec_cmd("$HOME/.local/bin/clouds find"), { description = "Fi
 
 -- window_mode: clicking a tiled window brings it in front of the floating windows covering it; minimize; Alt+Tab.
 -- window_places: apps open fixed or windowed, and in the same place, as they were closed.
-for _, name in ipairs({ "window_mode", "window_places" }) do
+-- quit_app: Super+Ctrl+Q quits the whole program.
+for _, name in ipairs({ "window_mode", "window_places", "quit_app" }) do
   local chunk, err = loadfile((os.getenv("HOME") or "") .. "/.config/hypr/UserConfigs/" .. name .. ".lua")
   if chunk then
     chunk(user_keybinds_helper)

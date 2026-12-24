@@ -8,7 +8,7 @@ Rectangle {
     id: root
     width: 1280; height: 800
     color: "#05060b"
-    readonly property real u: height / 800
+    readonly property real u: height / 960     // as big as the lock screen at 125 %
     readonly property color a1: config.first || "#8f7bff"
     readonly property color a2: config.second || "#3fd0ff"
     readonly property color ink: "#f4f6fb"

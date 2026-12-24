@@ -106,6 +106,7 @@ The script updates the system, asks before it installs packages, and moves your 
 | Super+B / Super+E | Firefox / files |
 | Alt+Tab | Switch windows, minimized ones too |
 | Super+X, then Super+Z | Minimize, bring back |
+| Super+Q / Super+Ctrl+Q | Close the window / quit the whole program, also in the background |
 | Super+Space | Window floats or sits in the grid |
 | Super+L | Lock |
 | Super+H | All shortcuts |
@@ -122,6 +123,7 @@ After a change to the Hyprland files, save the file and it is used at once. The 
 | Normal cursor in the terminal | `hypr/UserConfigs/kitty.conf`: the last `cursor_trail` to 0 |
 | Bar colours that are not from the wallpaper | `quickshell/aura/Theme.qml` |
 | Keyboard, set to Swiss, Russian and US | `hypr/UserConfigs/user_settings.lua`: `kb_layout` |
+| Everything too big or too small | `hypr/UserConfigs/monitors.lua`: `hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1.25 })`, a smaller number makes things smaller |
 | Fixed monitor positions, otherwise automatic | `hypr/UserConfigs/monitors.lua` |
 | Your shortcuts | `hypr/UserConfigs/user_keybinds.lua` |
 

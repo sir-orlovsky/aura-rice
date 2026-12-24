@@ -32,9 +32,9 @@ hl.env("KITTY_CONFIG_DIRECTORY", configHome .. "/hypr/UserConfigs")
 
 -- Cursor theme defaults
 hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Ice")
-hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "20")
 hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
-hl.env("XCURSOR_SIZE", "24")
+hl.env("XCURSOR_SIZE", "20")
 
 -- NVIDIA specific environment variables (enabled by detector when Nvidia GPU present)
 hl.env("LIBVA_DRIVER_NAME", "nvidia")
