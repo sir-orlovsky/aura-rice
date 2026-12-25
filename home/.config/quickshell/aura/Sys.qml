@@ -125,8 +125,35 @@ Singleton {
     FolderListModel { id: down; folder: "file://" + Quickshell.env("HOME") + "/Downloads"; nameFilters: ["*.part", "*.crdownload"]; showDirs: false }
     readonly property bool installing: pac.count > 0
     readonly property int downloads: down.count
-    readonly property string busy: installing ? "Installing" : downloads > 0 ? (downloads > 1 ? `${downloads} downloads` : "Downloading") : ""
-    onInstallingChanged: if (!installing) tell({ kind: "text", icon: "checkmark", text: "Installed", color: Theme.good })
+    readonly property string busy: installing && pacDoing ? pacDoing : downloads > 0 ? (downloads > 1 ? `${downloads} downloads` : "Downloading") : ""
+    onInstallingChanged: { pacDoing = ""; pacLook.createObject(root, { begins: installing }) }
+    property string pacDoing: ""
+    readonly property var busyColor: ({ Uninstalling: Theme.bad, Updating: Theme.news })[busy]
+    property string pacSeen: ""
+    // pacman's own log says what it was asked to do and what it really did. Cancelled or nothing to do: no message.
+    Component {
+        id: pacLook
+        Process {
+            property bool begins: false
+            running: true
+            command: ["awk", '/\\[PACMAN\\] Running/ { run = $0 } /\\[ALPM\\] transaction started/ { did = "" } /\\[ALPM\\] (re)?installed |\\[ALPM\\] downgraded / { did = did "new " } /\\[ALPM\\] upgraded / { did = did "up " } /\\[ALPM\\] transaction completed/ { last = $1 NR; what = did; by = run } END { print last; print what; print by; print run }', "/var/log/pacman.log"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const [last, what, by, run] = text.split("\n")
+                    // "-u" without the name of an app: everything gets updated, also when that brings a few new parts along
+                    const all = line => / (-[a-zA-Z]*u|--sysupgrade)/.test(line) && !/ [^-\s]/.test(line.replace(/.*?pacman/, "").replace(/ --config \S+/, ""))
+                    if (begins) { if (root.installing) root.pacDoing = / (-[a-z]*R|--remove)/.test(run) ? "Uninstalling" : all(run) ? "Updating" : "Installing"; return }
+                    if (last !== root.pacSeen && root.pacSeen) root.tell(Object.assign({ kind: "text" },
+                        !what ? { icon: "delete", text: "Uninstalled", color: Theme.bad }
+                        : all(by) || !what.includes("new") ? { icon: "arrow_sync", text: "Updated", color: Theme.news }
+                        : { icon: "checkmark", text: "Installed", color: Theme.good }))
+                    root.pacSeen = last
+                }
+            }
+            onExited: destroy()
+        }
+    }
+    Component.onCompleted: pacLook.createObject(root)
     property int downloadsTold: 0
     onDownloadsChanged: { if (downloads < downloadsTold && downloads === 0) tell({ kind: "text", icon: "checkmark", text: "Download finished", color: Theme.good }); downloadsTold = downloads }
 
@@ -144,8 +171,28 @@ Singleton {
         onNotification: note => {
             if (note.hints["x-canonical-private-synchronous"] !== undefined) return   // volume and the like: the island shows it itself
             note.tracked = true
-            if (!root.quiet || note.urgency === NotificationUrgency.Critical)
-                root.say({ kind: "note", note: note, color: note.urgency === NotificationUrgency.Critical ? Theme.bad : undefined, hold: 5000 })
+            if (note.urgency === NotificationUrgency.Critical) root.announce(note, Theme.bad)
+            else if (!root.quiet) look.createObject(root, { note: note })
+        }
+    }
+    function announce(note, color) { if (note) say({ kind: "note", note: note, color: color, hold: 5000 }) }
+    // A message from the app that is in use right now is not announced, it only waits in the hub.
+    // Terminals and browsers know better which window or page it is about, so they decide on their own.
+    Component {
+        id: look
+        Process {
+            property var note
+            running: true
+            command: ["hyprctl", "-j", "--batch", "activewindow ; locked"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const pid = Number(text.match(/"pid": (\d+)/)?.[1] ?? 0), app = (text.match(/"class": "([^"]*)"/)?.[1] ?? "").toLowerCase()
+                    const from = Number(note?.hints["sender-pid"] ?? 0), names = [note?.desktopEntry, note?.appName].map(n => (n ?? "").toLowerCase())
+                    const own = from ? from === pid : app !== "" && !["kitty", "firefox"].includes(app) && names.includes(app)
+                    if (!own || /"locked": true/.test(text)) root.announce(note)
+                }
+            }
+            onExited: destroy()
         }
     }
     function clearNotes() { for (const n of [...notes]) n.dismiss() }

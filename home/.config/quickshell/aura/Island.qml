@@ -38,8 +38,8 @@ Item {
         glow: root.view === "rest" ? .20 : .28
         live: root.event !== null || Sys.busy !== ""
         endless: Sys.busy !== ""
-        tone: root.event?.color ?? Theme.a1
-        tone2: root.event?.color ?? Theme.a2
+        tone: root.event?.color ?? Sys.busyColor ?? Theme.a1
+        tone2: root.event?.color ?? Sys.busyColor ?? Theme.a2
     }
 
     component Face: Item {      // one state of the island; faces swap by growing in and shrinking out
@@ -64,7 +64,7 @@ Item {
                 id: restRow
                 height: parent.height; spacing: 10
                 Bars { visible: Sys.playing; anchors.verticalCenter: parent.verticalCenter }
-                Spinner { visible: Sys.busy !== ""; anchors.verticalCenter: parent.verticalCenter }
+                Spinner { visible: Sys.busy !== ""; color: Sys.busyColor ?? Theme.a2; anchors.verticalCenter: parent.verticalCenter }
                 Label { visible: Sys.busy !== ""; height: parent.height; text: Sys.busy; font.pixelSize: 13 }
                 Label { height: parent.height; text: Qt.formatDateTime(clock.date, "HH:mm"); font.pixelSize: 17; font.weight: 600; font.features: ({ tnum: 1 }) }
                 Label { visible: Sys.busy === ""; height: parent.height; text: Qt.locale("en_GB").toString(clock.date, "ddd d MMM"); font.pixelSize: 13; color: Theme.muted }

@@ -43,7 +43,11 @@ The window is gone at once, so nothing makes you wait. Only its picture flies in
 ## Bar and panels
 
 The middle of the bar is a clock until something happens. Then it shows it for a moment: volume, brightness, charging, Wi-Fi,
-Bluetooth, keyboard layout, the next song, a finished download or install, and notifications.
+Bluetooth, keyboard layout, the next song, a finished download, and notifications.
+
+- **Apps:** installing ends in a green "Installed", an update in a blue "Updated", removing in a red "Uninstalled". It reads pacman's log, so a cancelled run shows nothing.
+- **Messages:** the app you are using right now doesn't pop up its messages, they wait in the panel. Urgent ones always pop up. Terminals and Firefox decide on their own.
+
 The two accent colours come from your wallpaper and are used for the bar, the window edges and the lock screen.
 
 | Time, music, switches and notifications (Super) | App menu, which also does sums (Super+D) |

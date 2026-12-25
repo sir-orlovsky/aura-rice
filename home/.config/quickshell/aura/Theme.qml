@@ -20,6 +20,7 @@ Singleton {
     readonly property color good: "#4be3a0"
     readonly property color warn: "#ffb454"
     readonly property color bad: "#ff6b7a"
+    readonly property color news: "#4d9dff"
     readonly property string font: "Oxanium"
     readonly property string text: "Adwaita Sans"
 
