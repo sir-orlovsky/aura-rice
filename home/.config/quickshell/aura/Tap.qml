@@ -9,7 +9,7 @@ Rectangle {
     property bool on: false
     signal tapped(var event)
     signal turned(real steps)
-    implicitWidth: 30; implicitHeight: 30
+    implicitWidth: 28; implicitHeight: 28
     radius: height / 2
     color: on ? Theme.ink : area.containsMouse ? Theme.hover : "transparent"
     scale: area.pressed ? .88 : 1

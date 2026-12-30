@@ -6,7 +6,7 @@ import Quickshell.Widgets
 // Type to find an app, or a sum to work it out. The apps you open most come first.
 FocusScope {
     id: root
-    width: 640; height: 452
+    width: 656; height: 472      // six columns of 104, four rows of 96
     focus: true
     property var used: ({})
     // The grid keeps its current item when the list changes, so the choice would slide away from the best match.
@@ -48,16 +48,15 @@ FocusScope {
 
     Rectangle {
         id: field
-        x: 18; y: 18; width: parent.width - 36; height: 46; radius: 23; color: Theme.faint
-        border.width: 1; border.color: Qt.alpha(Theme.a1, .55)
-        Sym { id: glass; x: 16; height: parent.height; name: root.sum ? "calculator" : "search"; color: Theme.a2 }
+        x: Theme.pad; y: Theme.pad; width: parent.width - 2 * Theme.pad; height: 48; radius: Theme.tile; color: Theme.faint
+        Sym { id: glass; x: 16; width: 20; height: parent.height; size: 20; name: root.sum ? "calculator" : "search"; color: Theme.muted }
         TextInput {
             id: search
             anchors { left: glass.right; leftMargin: 12; right: result.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
             focus: true
-            color: Theme.ink; font.family: Theme.font; font.pixelSize: 17; font.weight: 500
+            color: Theme.ink; font.family: Theme.font; font.pixelSize: Theme.title; font.weight: 500
             selectionColor: Theme.a1; selectedTextColor: "#0a0c12"; clip: true
-            cursorDelegate: Rectangle { width: 2; radius: 1; color: Theme.a2; SequentialAnimation on opacity { running: search.activeFocus; loops: Animation.Infinite; PauseAnimation { duration: 500 } NumberAnimation { to: 0; duration: 80 } PauseAnimation { duration: 400 } NumberAnimation { to: 1; duration: 80 } } }
+            cursorDelegate: Rectangle { width: 2; radius: 1; color: Theme.a1; SequentialAnimation on opacity { running: search.activeFocus; loops: Animation.Infinite; PauseAnimation { duration: 500 } NumberAnimation { to: 0; duration: 80 } PauseAnimation { duration: 400 } NumberAnimation { to: 1; duration: 80 } } }
             Keys.onPressed: event => {
                 const step = { [Qt.Key_Left]: -1, [Qt.Key_Right]: 1, [Qt.Key_Up]: -6, [Qt.Key_Down]: 6, [Qt.Key_Tab]: 1, [Qt.Key_Backtab]: -1 }[event.key]
                 if (event.key === Qt.Key_Escape) Shell.close()
@@ -66,27 +65,27 @@ FocusScope {
                 else return
                 event.accepted = true
             }
-            Label { anchors.verticalCenter: parent.verticalCenter; visible: search.text === ""; text: "Search apps or type a sum"; font.pixelSize: 17; color: Theme.muted }
+            Label { x: 5; anchors.verticalCenter: parent.verticalCenter; visible: search.text === ""; text: "Search apps or type a sum"; font.pixelSize: Theme.title; color: Theme.muted }
         }
-        Label { id: result; anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter } text: root.sum ? "= " + root.sum : ""; width: root.sum ? implicitWidth : 0; font.pixelSize: 19; font.weight: 600; color: Theme.a2 }
+        Label { id: result; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } text: root.sum ? "= " + root.sum : ""; width: root.sum ? implicitWidth : 0; font.pixelSize: Theme.title; font.weight: 600; color: Theme.a1 }
     }
     GridView {
         id: grid
-        anchors { top: field.bottom; topMargin: 12; left: parent.left; leftMargin: 18; right: parent.right; rightMargin: 14; bottom: parent.bottom; bottomMargin: 14 }
-        cellWidth: 101; cellHeight: 90
+        anchors { top: field.bottom; topMargin: Theme.gap; left: field.left; right: field.right; bottom: parent.bottom; bottomMargin: Theme.pad }
+        cellWidth: 104; cellHeight: 96
         clip: true
         model: ScriptModel { values: root.found }
         highlightMoveDuration: 130
-        highlight: Rectangle { radius: 20; color: Theme.hover; border.width: 1; border.color: Qt.alpha(Theme.a2, .5) }
+        highlight: Rectangle { radius: Theme.tile; color: Theme.hover }
         delegate: Item {
             id: cell
             required property var modelData
             required property int index
             width: grid.cellWidth; height: grid.cellHeight
-            IconImage { id: pic; anchors.horizontalCenter: parent.horizontalCenter; y: 13; implicitSize: 40; source: Quickshell.iconPath(cell.modelData.icon, "application-x-executable")
+            IconImage { id: pic; anchors.horizontalCenter: parent.horizontalCenter; y: 12; implicitSize: 40; source: Quickshell.iconPath(cell.modelData.icon, "application-x-executable")
                 scale: cellArea.pressed ? .86 : grid.currentIndex === cell.index ? 1.1 : 1
                 Behavior on scale { SpringAnimation { spring: 6; damping: .28 } } }
-            Label { anchors { top: pic.bottom; topMargin: 8; left: parent.left; right: parent.right; margins: 6 } horizontalAlignment: Text.AlignHCenter; text: cell.modelData.name; font.pixelSize: 12 }
+            Label { x: 4; y: 58; width: parent.width - 8; height: 30; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignTop; text: cell.modelData.name; font.pixelSize: Theme.caption; wrapMode: Text.Wrap; maximumLineCount: 2; lineHeight: 14; lineHeightMode: Text.FixedHeight }
             MouseArea { id: cellArea; anchors.fill: parent; hoverEnabled: true; onPositionChanged: grid.currentIndex = cell.index; onClicked: root.open(cell.modelData) }
         }
         Label { anchors.centerIn: parent; visible: root.found.length === 0 && !root.sum; text: "No app with that name"; color: Theme.muted }

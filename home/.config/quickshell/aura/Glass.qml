@@ -5,8 +5,8 @@ import QtQuick.Effects
 // A pane of dark glass with an aura: a glow behind it and a light that runs around the edge while `live`.
 Item {
     id: root
-    property real radius: 19
-    property real glow: .14            // resting strength of the glow
+    property real radius: Theme.bar / 2
+    property real glow: .26            // strength of the aura at rest
     property bool live: false
     property bool endless: false       // keep running while something is in progress
     property color tone: Theme.a1
@@ -14,23 +14,24 @@ Item {
     property real heat: live ? 1 : 0
     Behavior on heat { NumberAnimation { duration: root.live ? 160 : 700; easing.type: Easing.OutCubic } }
 
+    // the aura: violet on the left, blue on the right, soft at rest and bright when something happens
     RectangularShadow {
         anchors.fill: parent
         radius: root.radius
-        blur: 26 + 20 * root.heat
+        blur: 28 + 18 * root.heat
         spread: 1 + 2 * root.heat
-        color: Qt.alpha(root.tone, root.glow + .42 * root.heat)
-        offset: Qt.vector2d(-8 * root.heat, 2)
+        color: Qt.alpha(root.tone, root.glow + (.56 - root.glow) * root.heat)
+        offset: Qt.vector2d(-8, 2)
     }
     RectangularShadow {
-        visible: root.heat > .01
         anchors.fill: parent
         radius: root.radius
-        blur: 40
-        color: Qt.alpha(root.tone2, .38 * root.heat)
-        offset: Qt.vector2d(10, 3)
+        blur: 28 + 12 * root.heat
+        spread: 1
+        color: Qt.alpha(root.tone2, root.glow + (.44 - root.glow) * root.heat)
+        offset: Qt.vector2d(8, 2)
     }
-    Rectangle { anchors.fill: parent; radius: root.radius; color: Theme.glass; border.width: 1; border.color: Theme.line }
+    Rectangle { anchors.fill: parent; radius: root.radius; color: Theme.glass; border.width: Theme.hair; border.color: Theme.line }
 
     Shape {
         id: ring

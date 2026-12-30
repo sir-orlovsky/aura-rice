@@ -12,9 +12,9 @@ Item {
     readonly property bool mine: (Hyprland.focusedMonitor?.name ?? screenName) === screenName
     readonly property string view: mode !== "" ? mode : event ? (event.kind === "note" ? "note" : "event") : "rest"
     readonly property var size: ({
-        rest: [rest.width + 34, 38], event: [Math.min(560, happening.width + 34), 42], note: [430, 74], hub: [820, 404], launcher: [640, 452]
+        rest: [Theme.even(rest.width + 32), Theme.bar], event: [Math.min(560, Theme.even(happening.width + 32)), 40], note: [432, 72], hub: [824, 416], launcher: [656, 472]
     })[view]
-    property real radius: Math.min(height / 2, view === "hub" || view === "launcher" ? 30 : 26)
+    property real radius: Math.min(height / 2, view === "hub" || view === "launcher" ? Theme.panel : 24)
     width: size[0]; height: size[1]
     Behavior on width { SpringAnimation { spring: 3.6; damping: .34; epsilon: .3 } }
     Behavior on height { SpringAnimation { spring: 3.6; damping: .36; epsilon: .3 } }
@@ -35,7 +35,7 @@ Item {
     Glass {
         anchors.fill: parent
         radius: root.radius
-        glow: root.view === "rest" ? .20 : .28
+        glow: root.view === "rest" ? .28 : .34
         live: root.event !== null || Sys.busy !== ""
         endless: Sys.busy !== ""
         tone: root.event?.color ?? Sys.busyColor ?? Theme.a1
@@ -59,15 +59,15 @@ Item {
         Face {
             id: rest
             on: root.view === "rest"
-            width: restRow.width; height: 38
+            width: restRow.width; height: Theme.bar
             Row {
                 id: restRow
-                height: parent.height; spacing: 10
+                height: parent.height; spacing: 8
                 Bars { visible: Sys.playing; anchors.verticalCenter: parent.verticalCenter }
-                Spinner { visible: Sys.busy !== ""; color: Sys.busyColor ?? Theme.a2; anchors.verticalCenter: parent.verticalCenter }
-                Label { visible: Sys.busy !== ""; height: parent.height; text: Sys.busy; font.pixelSize: 13 }
-                Label { height: parent.height; text: Qt.formatDateTime(clock.date, "HH:mm"); font.pixelSize: 17; font.weight: 600; font.features: ({ tnum: 1 }) }
-                Label { visible: Sys.busy === ""; height: parent.height; text: Qt.locale("en_GB").toString(clock.date, "ddd d MMM"); font.pixelSize: 13; color: Theme.muted }
+                Spinner { visible: Sys.busy !== ""; color: Sys.busyColor ?? Theme.a1; anchors.verticalCenter: parent.verticalCenter }
+                Label { visible: Sys.busy !== ""; height: parent.height; text: Sys.busy; font.pixelSize: Theme.body }
+                Label { height: parent.height; text: Qt.formatDateTime(clock.date, "HH:mm"); font.pixelSize: Theme.title; font.weight: 600; font.features: ({ tnum: 1 }) }
+                Label { visible: Sys.busy === ""; height: parent.height; text: Qt.locale("en_GB").toString(clock.date, "ddd d MMM"); font.pixelSize: Theme.body; color: Theme.muted }
             }
         }
 
@@ -76,16 +76,16 @@ Item {
             on: root.view === "event"
             property var e: null
             Connections { target: root; function onEventChanged() { if (root.event && root.event.kind !== "note") happening.e = root.event } }
-            width: eventRow.width; height: 42
+            width: eventRow.width; height: 40
             Row {
                 id: eventRow
                 height: parent.height; spacing: 12
-                Sym { height: parent.height; name: happening.e?.icon ?? ""; size: 20; color: happening.e?.color ?? Theme.a2 }
+                Sym { height: parent.height; name: happening.e?.icon ?? ""; size: 20; color: happening.e?.color ?? Theme.a1 }
                 Rectangle {
                     visible: !!happening.e?.badge
                     anchors.verticalCenter: parent.verticalCenter
                     width: badge.implicitWidth + 14; height: 22; radius: 8; color: Theme.ink
-                    Label { id: badge; anchors.centerIn: parent; text: happening.e?.badge ?? ""; color: "#0a0c12"; font.weight: 700; font.pixelSize: 13 }
+                    Label { id: badge; anchors.centerIn: parent; text: happening.e?.badge ?? ""; color: "#0a0c12"; font.weight: 700; font.pixelSize: Theme.body }
                 }
                 Label { visible: happening.e?.kind === "text"; height: parent.height; text: happening.e?.text ?? ""; width: Math.min(implicitWidth, 440) }
                 Item {
@@ -97,8 +97,7 @@ Item {
                         height: parent.height; radius: 3
                         width: Math.max(6, parent.width * (happening.e?.value ?? 0))
                         Behavior on width { SpringAnimation { spring: 5; damping: .42 } }
-                        gradient: Gradient { orientation: Gradient.Horizontal
-                            GradientStop { position: 0; color: Theme.a1 } GradientStop { position: 1; color: Theme.a2 } }
+                        gradient: AuraGradient {}
                     }
                 }
                 Label { visible: happening.e?.kind === "level"; height: parent.height; width: 30; horizontalAlignment: Text.AlignRight; text: Math.round((happening.e?.value ?? 0) * 100); font.features: ({ tnum: 1 }); font.weight: 600 }
@@ -107,11 +106,11 @@ Item {
 
         Face {
             on: root.view === "note"
-            width: 430; height: 74
+            width: 432; height: 72
             property var note: null
             id: noteFace
             Connections { target: root; function onEventChanged() { if (root.event?.kind === "note") noteFace.note = root.event.note } }
-            NoteCard { anchors.fill: parent; anchors.margins: 6; note: noteFace.note; plain: true; onDone: root.event = null }
+            NoteCard { anchors.fill: parent; anchors.margins: 4; note: noteFace.note; plain: true; onDone: root.event = null }
             HoverHandler { id: noteHover }
         }
 

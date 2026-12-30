@@ -16,13 +16,29 @@ Singleton {
     readonly property color muted: Qt.rgba(0.93, 0.95, 1, 0.60)
     readonly property color faint: Qt.rgba(0.93, 0.95, 1, 0.09)
     readonly property color hover: Qt.rgba(0.93, 0.95, 1, 0.14)
+    readonly property color active: Qt.alpha(a1, .42)      // switched on
     readonly property color line: Qt.rgba(0.93, 0.95, 1, 0.13)
     readonly property color good: "#4be3a0"
     readonly property color warn: "#ffb454"
     readonly property color bad: "#ff6b7a"
     readonly property color news: "#4d9dff"
     readonly property string font: "Oxanium"
-    readonly property string text: "Adwaita Sans"
+
+    // Every size and gap is a multiple of 4: at 125 % that is 5 real pixels, so all edges are sharp and things line up.
+    // Corners fit into each other: outer corner = inner corner + the gap between them. Text comes in three sizes.
+    readonly property int gap: 8               // between tiles, and from the bar to the edge of the screen, like the windows
+    readonly property int pad: 16              // from the edge of a panel to what is inside
+    readonly property int small: 8
+    readonly property int tile: 16
+    readonly property int panel: 32
+    readonly property int bar: 36
+    readonly property int caption: 12
+    readonly property int body: 14
+    readonly property int title: 16
+    readonly property real dpr: Quickshell.screens[0]?.devicePixelRatio ?? 1
+    readonly property real hair: Math.max(1, Math.floor(dpr)) / dpr          // exactly one real pixel
+    readonly property real stroke: Math.max(1, Math.floor(2 * dpr)) / dpr    // exactly two
+    function even(v) { return Math.ceil(v / 8) * 8 }
 
     readonly property string wallpaper: Quickshell.env("HOME") + "/.config/hypr/wallpaper_effects/.wallpaper_current"
     FileView { path: root.wallpaper; preload: false; watchChanges: true; onFileChanged: again.restart() }

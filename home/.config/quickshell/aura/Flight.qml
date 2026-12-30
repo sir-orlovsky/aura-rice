@@ -33,10 +33,10 @@ PanelWindow {
         readonly property real late: t * t       // the width follows later than the height: it narrows as it goes
         width: win.from.w + (44 - win.from.w) * t; height: win.from.h + (26 - win.from.h) * (1 - (1 - t) * (1 - t))
         x: win.from.x + (44 - win.from.x) * t; y: win.from.y + (14 - win.from.y) * late
-        radius: 12 + 4 * t
+        radius: 14 - 2 * t
         color: Theme.glass
         opacity: 1 - Math.max(0, t - .72) / .28
-        border.width: 2; border.color: Qt.alpha(Theme.a2, .9 * Math.min(1, t * 4))
+        border.width: Theme.stroke; border.color: Qt.alpha(Theme.a1, .9 * Math.min(1, t * 4))
         ScreencopyView { anchors.fill: parent; captureSource: win.source?.wayland ?? null; live: false; opacity: 1 - ghost.t * .5 }
         IconImage { anchors.centerIn: parent; implicitSize: Math.min(44, ghost.height * .7); source: Shell.icon(win.source?.wayland?.appId ?? ""); opacity: Math.min(1, ghost.t * 2) }
     }

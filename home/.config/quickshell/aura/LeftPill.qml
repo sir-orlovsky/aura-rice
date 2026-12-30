@@ -7,8 +7,8 @@ import Quickshell.Widgets
 Item {
     id: root
     required property var monitor
-    height: 38
-    width: row.width + 14
+    height: Theme.bar
+    width: row.width + 8
     Behavior on width { SpringAnimation { spring: 4.2; damping: .38; epsilon: .3 } }
 
     readonly property var windows: Hyprland.toplevels.values.filter(t => t.monitor === monitor && t.workspace
@@ -16,20 +16,20 @@ Item {
     readonly property bool open: apps.hovered || shut.running
     function away(t) { return t.workspace?.name === "special:minimized" }
 
-    Glass { id: glass; anchors.fill: parent; radius: 19 }
+    Glass { id: glass; anchors.fill: parent }
 
     Row {
         id: row
-        x: 7; height: parent.height; spacing: 4
+        x: 4; height: parent.height; spacing: 4
 
         Item {      // the Arch logo opens the app menu
-            width: 30; height: parent.height
+            width: 32; height: parent.height
             Text {
                 anchors.centerIn: parent
                 text: ""
-                font.family: "Symbols Nerd Font"; font.pixelSize: 21
+                font.family: "Symbols Nerd Font"; font.pixelSize: 20
                 renderType: Text.CurveRendering
-                color: markArea.containsMouse ? Theme.a2 : "#1793d1"
+                color: markArea.containsMouse ? Theme.a1 : "#1793d1"
                 Behavior on color { ColorAnimation { duration: 160 } }
                 scale: markArea.pressed ? .8 : markArea.containsMouse ? 1.18 : 1
                 Behavior on scale { SpringAnimation { spring: 5; damping: .25 } }
@@ -51,11 +51,11 @@ Item {
             Rectangle {
                 id: count
                 anchors.verticalCenter: parent.verticalCenter
-                height: 24; width: number.implicitWidth + 20; radius: 12
+                height: 24; width: Math.max(24, Math.ceil(number.implicitWidth / 4) * 4 + 12); radius: 12
                 color: Theme.faint
                 opacity: root.open ? 0 : 1
                 Behavior on opacity { NumberAnimation { duration: 120 } }
-                Label { id: number; anchors.centerIn: parent; text: root.windows.length; font.weight: 600 }
+                Label { id: number; anchors.centerIn: parent; text: root.windows.length; font.pixelSize: Theme.caption; font.weight: 600 }
                 SequentialAnimation {       // a window just landed here
                     id: bump
                     NumberAnimation { target: count; property: "scale"; to: 1.35; duration: 90; easing.type: Easing.OutCubic }
@@ -76,22 +76,22 @@ Item {
                         required property var modelData
                         required property int index
                         readonly property string cls: modelData.wayland?.appId ?? ""
-                        width: 34; height: icons.height
+                        width: 32; height: icons.height
                         scale: root.open ? 1 : .4
                         Behavior on scale { SequentialAnimation { PauseAnimation { duration: root.open ? Math.max(0, Math.min(app.index, 8)) * 22 : 0 } SpringAnimation { spring: 5; damping: .26 } } }
                         IconImage {
                             anchors.centerIn: parent
-                            implicitSize: 22
+                            implicitSize: 20
                             source: Shell.icon(app.cls)
                             opacity: root.away(app.modelData) ? .45 : 1
                             scale: appArea.pressed ? .85 : appArea.containsMouse ? 1.2 : 1
                             Behavior on scale { SpringAnimation { spring: 6; damping: .28 } }
                         }
                         Rectangle {
-                            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 3 }
-                            height: 2.5; radius: 2
-                            width: app.modelData.activated ? 14 : 4
-                            color: app.modelData.activated ? Theme.a2 : Theme.muted
+                            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 3.2 }
+                            height: 2.4; radius: 1.2
+                            width: app.modelData.activated ? 12 : 4
+                            color: app.modelData.activated ? Theme.a1 : Theme.muted
                             visible: !root.away(app.modelData)
                             Behavior on width { SpringAnimation { spring: 5; damping: .3 } }
                         }
@@ -111,6 +111,8 @@ Item {
             }
         }
 
+        Rectangle { visible: apps.visible; anchors.verticalCenter: parent.verticalCenter; width: Theme.hair; height: 16; color: Theme.line }     // apps | desktops
+
         Item {
             id: desks
             readonly property int shown: root.monitor?.activeWorkspace?.id ?? 1
@@ -118,17 +120,16 @@ Item {
             readonly property var list: { const r = []; const fixed = Hyprland.monitors.values.length === 1 ? 3 : 0; for (let n = 1; n <= 10; n++) if (n === shown || used.has(n) || n <= fixed) r.push(n); return r }
             readonly property int at: Math.max(0, list.indexOf(shown))
             height: parent.height
-            width: list.length * 26
+            width: list.length * 28
             Rectangle {     // stretches towards the new desktop, then lets go of the old one
-                property real from: desks.at * 26
-                property real to: from + 26
-                x: a; width: Math.max(22, b - a); y: 8; height: 22; radius: 11
-                property real a: from + 1
-                property real b: to - 1
+                property real from: desks.at * 28
+                property real to: from + 28
+                x: a; width: Math.max(24, b - a); anchors.verticalCenter: parent.verticalCenter; height: 24; radius: 12
+                property real a: from + 2
+                property real b: to - 2
                 Behavior on a { NumberAnimation { duration: 340; easing.type: Easing.OutQuint } }
                 Behavior on b { NumberAnimation { duration: 190; easing.type: Easing.OutQuint } }
-                gradient: Gradient { orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: Theme.a1 } GradientStop { position: 1; color: Theme.a2 } }
+                gradient: AuraGradient {}
             }
             Repeater {
                 model: ScriptModel { values: desks.list }
@@ -136,12 +137,12 @@ Item {
                     id: desk
                     required property int modelData
                     required property int index
-                    x: index * 26; width: 26; height: desks.height
+                    x: index * 28; width: 28; height: desks.height
                     Label {
                         anchors.centerIn: parent
                         text: desk.modelData
                         font.weight: desk.modelData === desks.shown ? 700 : 500
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.caption
                         color: desk.modelData === desks.shown ? "#0a0c12" : desks.used.has(desk.modelData) || deskArea.containsMouse ? Theme.ink : Qt.alpha(Theme.ink, .35)
                         Behavior on color { ColorAnimation { duration: 160 } }
                     }

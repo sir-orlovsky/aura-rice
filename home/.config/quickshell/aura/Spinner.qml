@@ -3,7 +3,7 @@ import QtQuick.Shapes
 
 Shape {
     id: root
-    property color color: Theme.a2
+    property color color: Theme.a1
     width: 16; height: 16
     preferredRendererType: Shape.CurveRenderer
     ShapePath { strokeColor: root.color; strokeWidth: 2.4; fillColor: "transparent"; capStyle: ShapePath.RoundCap
