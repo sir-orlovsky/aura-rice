@@ -113,7 +113,7 @@ The script updates the system, asks before it installs packages, and moves your 
 | Super | Time, music, switches and notifications |
 | Super+Enter | Terminal |
 | Super+B / Super+E | Firefox / files |
-| Alt+Tab | Switch windows, minimized ones too |
+| Alt+Tab | Switch windows, minimized ones too. The cross closes a window; the last one of an app quits the app |
 | Super+X, then Super+Z | Minimize, bring back |
 | Super+Q / Super+Ctrl+Q | Close the window / quit the whole program, also in the background |
 | Super+Space | Window floats or sits in the grid |
@@ -131,6 +131,7 @@ After a change to the Hyprland files, save the file and it is used at once. The 
 | Faster burning | `duration` in milliseconds: `quickshell/lock/Burn.qml` for locking, `quickshell/lock/shell.qml` for unlocking |
 | Normal cursor in the terminal | `hypr/UserConfigs/kitty.conf`: the last `cursor_trail` to 0 |
 | Bar colours that are not from the wallpaper | `quickshell/aura/Theme.qml` |
+| Mouse: no acceleration with a Logitech receiver | `hypr/UserConfigs/user_settings.lua`: `hl.device` |
 | Keyboard, set to Swiss, Russian and US | `hypr/UserConfigs/user_settings.lua`: `kb_layout` |
 | Everything too big or too small | `hypr/UserConfigs/monitors.lua`: `hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1.25 })`, a smaller number makes things smaller |
 | Fixed monitor positions, otherwise automatic | `hypr/UserConfigs/monitors.lua` |

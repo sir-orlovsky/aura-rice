@@ -39,6 +39,18 @@ PanelWindow {
     }
     BackgroundEffect.blurRegion: Region { item: box; radius: 28 }
 
+    Connections {       // all windows: a closed one leaves the cards (in Alt+Tab window_mode.lua sends the new list)
+        target: Hyprland.toplevels
+        enabled: win.stay && win.shown
+        function onValuesChanged() {
+            const now = Hyprland.toplevels.values, left = win.list.filter(t => t && now.includes(t))
+            if (left.length === win.list.length) return
+            const before = win.list.slice(0, win.chosen).filter(t => !t || !now.includes(t)).length
+            win.chosen = Math.max(0, Math.min(win.chosen - before, left.length - 1))
+            win.list = left
+            if (!left.length) win.shown = false
+        }
+    }
     Connections {
         target: Hyprland
         function onRawEvent(event) {
@@ -103,7 +115,19 @@ PanelWindow {
                     }
                     IconImage { id: ico; x: 12; anchors { top: frame.bottom; topMargin: 8 } implicitSize: 18; source: Shell.icon(card.cls) }
                     Label { anchors { left: ico.right; leftMargin: 8; right: parent.right; rightMargin: 12; verticalCenter: ico.verticalCenter } text: card.modelData.title || card.cls; font.pixelSize: 12; color: card.index === win.chosen ? Theme.ink : Theme.muted }
-                    MouseArea { anchors.fill: parent; hoverEnabled: win.stay; onEntered: if (win.stay) win.chosen = card.index; onClicked: win.go(card.index) }
+                    MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; onEntered: if (win.stay) win.chosen = card.index; onClicked: win.go(card.index) }
+                    Rectangle {     // closes the window; the cards stay
+                        anchors { top: frame.top; right: frame.right; margins: 6 }
+                        width: 26; height: 26; radius: 13
+                        color: cross.containsMouse ? Theme.bad : Qt.alpha("#0a0c12", .8)
+                        opacity: card.index === win.chosen || over.containsMouse || cross.containsMouse ? 1 : 0
+                        visible: opacity > 0
+                        scale: cross.pressed ? .88 : 1
+                        Behavior on opacity { NumberAnimation { duration: 90 } }
+                        Behavior on color { ColorAnimation { duration: 90 } }
+                        Sym { anchors.centerIn: parent; name: "dismiss"; size: 14; color: cross.containsMouse ? "#0a0c12" : Theme.ink }
+                        MouseArea { id: cross; anchors.fill: parent; hoverEnabled: true; onClicked: Shell.lua(`desktop.close("0x${card.modelData.address}")`) }
+                    }
                 }
             }
         }

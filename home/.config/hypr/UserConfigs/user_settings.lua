@@ -46,6 +46,9 @@ hl.config({
   },
 })
 
+-- No acceleration for the Logitech mouse: the same hand movement always moves the pointer equally far. The touchpad keeps its own.
+hl.device({ name = "logitech-usb-receiver", accel_profile = "flat", sensitivity = 0 })
+
 -- The colour behind everything until the wallpaper is there: the login screen's night sky instead of grey.
 hl.config({ misc = { background_color = "rgb(05060b)" } })
 -- Three fingers up or down shows all windows (the defaults zoomed the screen). A default has to be unset first.

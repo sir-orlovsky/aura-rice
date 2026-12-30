@@ -41,5 +41,5 @@ Rectangle {
         Label { width: parent.width; text: root.note?.summary ?? ""; font.weight: 600; font.pixelSize: 14 }
         Text { width: parent.width; visible: text !== ""; text: (root.note?.body ?? "").replace(/\n+/g, "  "); textFormat: Text.StyledText; color: Theme.muted; font.family: Theme.text; font.pixelSize: 12; elide: Text.ElideRight; maximumLineCount: 1; wrapMode: Text.Wrap }
     }
-    Tap { id: shut; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } sym: "dismiss_16"; size: 14; opacity: area.containsMouse || root.plain ? .8 : 0; onTapped: { root.note?.dismiss(); root.done() } }
+    Tap { id: shut; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } sym: "dismiss"; size: 14; opacity: area.containsMouse || root.plain ? .8 : 0; onTapped: { root.note?.dismiss(); root.done() } }
 }

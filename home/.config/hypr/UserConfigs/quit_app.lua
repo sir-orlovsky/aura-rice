@@ -2,6 +2,7 @@
 --
 --  1. All windows of the program are asked to close, so it can still ask "Save?". As long as it shows a window, it is left alone.
 --  2. If it stays in the background without a window (Teams, Outlook, Claude), it is told to quit, and ended by force if it ignores that.
+-- The cross in Alt+Tab closes one window. If it was the last one of its program, the program quits in the same way.
 -- Dialogs, file pickers, password prompts, picture-in-picture and agent viewers are only closed, one at a time.
 -- Runs inside the compositor and only when a window closes; no program waits in the background.
 
@@ -63,6 +64,19 @@ local function close(window)
   hl.dispatch(hl.dsp.window.close({ window = "address:" .. window.address }))
 end
 
+-- Steam starts its window again if only that part is ended, so Steam itself is asked, and not while a game is running.
+local function end_command(pid, signal)
+  if read("/proc/" .. pid .. "/comm") ~= "steamwebhelper\n" then
+    return "kill -" .. signal .. " " .. pid
+  end
+  for _, window in ipairs(hl.get_windows()) do
+    if (window.class or ""):match("^steam_app_") then
+      return nil
+    end
+  end
+  return signal == "TERM" and "steam -shutdown" or nil
+end
+
 local function finish(pid, signal)
   local q = quitting[pid]
   if not q or #windows_of(pid) > 0 then
@@ -72,7 +86,10 @@ local function finish(pid, signal)
     quitting[pid] = nil
     return
   end
-  hl.dispatch(hl.dsp.exec_cmd("kill -" .. signal .. " " .. pid))
+  local command = end_command(pid, signal)
+  if command then
+    hl.dispatch(hl.dsp.exec_cmd(command))
+  end
   if signal == "TERM" then
     hl.timer(function() finish(pid, "KILL") end, { timeout = FORCE, type = "oneshot" })
   else
@@ -111,8 +128,7 @@ hl.on("window.open", function(window)
   end
 end)
 
-keys.bind("SUPER CTRL", "Q", function()
-  local window = hl.get_active_window()
+local function quit(window)
   if not window then
     return
   end
@@ -125,4 +141,13 @@ keys.bind("SUPER CTRL", "Q", function()
   for _, one in ipairs(windows_of(pid)) do
     close(one)
   end
-end, { description = "Quit the whole program" })
+end
+keys.bind("SUPER CTRL", "Q", function() quit(hl.get_active_window()) end, { description = "Quit the whole program" })
+function desktop.close(address)
+  local window = hl.get_window("address:" .. address)
+  if window and #windows_of(window.pid, window.address) > 0 then
+    close(window)
+  else
+    quit(window)
+  end
+end

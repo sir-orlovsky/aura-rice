@@ -588,6 +588,25 @@ local function step(by)
     tell("select " .. chosen)
   end
 end
+-- A window that closes while the cards are up, for example with its cross, leaves the list; the next one is chosen.
+hl.on("window.close", function(window)
+  for i, one in ipairs(window and list or {}) do
+    if one.address == window.address then
+      table.remove(list, i)
+      if #list == 0 then
+        finish(false)
+        return
+      end
+      if i < chosen or chosen > #list then
+        chosen = math.max(1, chosen - 1)
+      end
+      if cards_shown then
+        announce()
+      end
+      return
+    end
+  end
+end)
 -- Chosen with the mouse: when the cards disappear, Hyprland hands focus to whatever lies under the pointer.
 -- So the choice is confirmed once more as soon as they are gone.
 local picked
