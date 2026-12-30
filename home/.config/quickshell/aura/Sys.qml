@@ -89,21 +89,32 @@ Singleton {
     property string layout: ""
     readonly property var layouts: ({ "German (Switzerland)": ["CH", "Deutsch (Schweiz)"], "Russian": ["RU", "Русский"], "English (US)": ["US", "English (US)"] })
     readonly property string layoutCode: layouts[layout]?.[0] ?? layout.slice(0, 2).toUpperCase()
+    // Every device with keys has a layout of its own, even the receiver of a mouse, and one that was just plugged in starts with the first layout
+    // and counts as the main keyboard at once. A switch changes all of them together. So if they differ, one is new, and it has to follow the others.
+    property int layoutIndex: -1
     Process {
+        id: keyboards
         running: true
         command: ["hyprctl", "-j", "devices"]
-        stdout: StdioCollector { onStreamFinished: { const k = JSON.parse(text).keyboards; root.layout = (k.find(x => x.main) ?? k[0])?.active_keymap ?? "" } }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const all = JSON.parse(text).keyboards.filter(k => !k.name.startsWith("hl-virtual")), at = i => all.find(k => k.active_layout_index === i)
+                if (!all.length) return
+                const same = all.every(k => k.active_layout_index === all[0].active_layout_index)
+                const used = same ? all[0] : at(root.layoutIndex) ?? all.find(k => k.main) ?? all[0]
+                if (!same) Quickshell.execDetached(["hyprctl", "switchxkblayout", "all", String(used.active_layout_index)])
+                const before = root.layout, name = used.active_keymap
+                root.layoutIndex = used.active_layout_index
+                root.layout = name
+                if (before && before !== name) root.tell({ kind: "text", icon: "keyboard", badge: root.layoutCode, text: root.layouts[name]?.[1] ?? name })
+            }
+        }
     }
+    Timer { id: settled; interval: 40; onTriggered: keyboards.running = true }
     function nextLayout() { Quickshell.execDetached(["hyprctl", "switchxkblayout", "all", "next"]) }
     Connections {
         target: Hyprland
-        function onRawEvent(event) {
-            if (event.name !== "activelayout") return
-            const name = event.data.slice(event.data.indexOf(",") + 1)
-            if (name === root.layout) return
-            root.layout = name
-            root.tell({ kind: "text", icon: "keyboard", badge: root.layoutCode, text: root.layouts[name]?.[1] ?? name })
-        }
+        function onRawEvent(event) { if (event.name === "activelayout") settled.restart() }
     }
 
     // music

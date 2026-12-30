@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"; out=$PWD/home; new=$(mktemp -d); trap 'rm -rf "$new"' EXIT
 take() { # take PATH [rsync options]: copy ~/PATH, links become real files
   local p=$1; shift; mkdir -p "$new/$(dirname "$p")"
-  if [ -d "$HOME/$p" ]; then rsync -rLpt "$@" "$HOME/$p/" "$new/$p/"; else cp -Lp "$HOME/$p" "$new/$p"; fi
+  if [ -d "$HOME/$p" ]; then rsync -rLpt --exclude=.uuid "$@" "$HOME/$p/" "$new/$p/"; else cp -Lp "$HOME/$p" "$new/$p"; fi
 }
 take .config/hypr --exclude='/wallpaper_effects' --exclude='/shaders' --exclude='.current_wallpaper*' --exclude='.initial_startup_done' --exclude='/agent-places.lua' --exclude='*.bak'
 take .config/quickshell
