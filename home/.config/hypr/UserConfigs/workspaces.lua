@@ -73,6 +73,40 @@ local function bind(n, name)
   end
   bound[n] = name
 end
+-- Windows games and other X11 programs take the first screen of their list, unless one is marked as the main one. That is screen 1.
+-- Never while a game runs, it would notice. It is made up for when the game closes.
+local function is_game(window)
+  return (window.class or ""):match("^steam_app_") or window.class == "gamescope"
+end
+local marked
+local function mark_main_screen()
+  local first, x11
+  for _, monitor in ipairs(hl.get_monitors()) do
+    first = (not first or rank(monitor) < rank(first)) and monitor or first
+  end
+  marked = nil
+  for _, window in ipairs(hl.get_windows()) do
+    if is_game(window) then
+      return
+    end
+    x11 = x11 or window.xwayland
+  end
+  if x11 and first and first.name:match("^[%w-]+$") then
+    marked = first.name
+    hl.dispatch(hl.dsp.exec_cmd("xrandr --output " .. marked .. " --primary"))
+  end
+end
+hl.on("window.open", function(window)
+  if window.xwayland and not marked and not is_game(window) then
+    mark_main_screen()
+  end
+end)
+hl.on("window.close", function(window)
+  if is_game(window) then
+    hl.timer(mark_main_screen, { timeout = 500, type = "oneshot" })
+  end
+end)
+
 local function number_screens()
   local monitors = hl.get_monitors()
   table.sort(monitors, function(a, b) return rank(a) < rank(b) end)
@@ -103,6 +137,7 @@ local function number_screens()
   if focused and last and last.name ~= focused and hl.get_monitor(focused) then
     hl.dispatch(hl.dsp.focus({ monitor = focused }))
   end
+  mark_main_screen()
 end
 
 local function soon()
