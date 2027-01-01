@@ -82,7 +82,7 @@ FocusScope {
             required property var modelData
             required property int index
             width: grid.cellWidth; height: grid.cellHeight
-            IconImage { id: pic; anchors.horizontalCenter: parent.horizontalCenter; y: 12; implicitSize: 40; source: Quickshell.iconPath(cell.modelData.icon, "application-x-executable")
+            IconImage { id: pic; anchors.horizontalCenter: parent.horizontalCenter; y: 12; implicitSize: 40; source: Shell.picture(cell.modelData.icon, "application-x-executable")
                 scale: cellArea.pressed ? .86 : grid.currentIndex === cell.index ? 1.1 : 1
                 Behavior on scale { Spring { spring: 6; damping: .28 } } }
             Label { x: 4; y: 58; width: parent.width - 8; height: 30; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignTop; text: cell.modelData.name; font.pixelSize: Theme.caption; wrapMode: Text.Wrap; maximumLineCount: 2; lineHeight: 14; lineHeightMode: Text.FixedHeight }

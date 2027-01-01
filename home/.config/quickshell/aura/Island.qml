@@ -9,6 +9,9 @@ Item {
     required property string screenName
     property string mode: ""
     property var event: null
+    property bool quiet: false                  // over a fullscreen app: only volume and brightness
+    property bool leaving: false
+    readonly property bool level: event?.kind === "level" && !leaving
     readonly property bool mine: Shell.here === screenName
     readonly property string view: mode !== "" ? mode : event ? (event.kind === "note" ? "note" : "event") : "rest"
     readonly property var size: ({
@@ -23,14 +26,22 @@ Item {
         target: Sys
         enabled: root.mine
         function onSay(event) {
-            if (root.mode !== "") return
+            if (root.mode !== "" || (root.quiet && event.kind !== "level")) return
+            root.leaving = false
             root.event = event
             over.interval = event.hold ?? 1500
             over.restart()
         }
     }
-    Timer { id: over; onTriggered: noteHover.hovered ? restart() : root.event = null }
-    onModeChanged: if (mode !== "") event = null
+    Timer {
+        id: over
+        onTriggered: {
+            if (noteHover.hovered) restart()
+            else if (root.quiet && !root.leaving) { root.leaving = true; interval = 200; restart() }      // fades out first, or the clock would flash up
+            else { root.event = null; root.leaving = false }
+        }
+    }
+    onModeChanged: if (mode !== "") { event = null; leaving = false }
 
     Glass {
         anchors.fill: parent

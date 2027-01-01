@@ -17,20 +17,19 @@ PanelWindow {
     implicitHeight: Theme.deck
     color: "transparent"
     WlrLayershell.namespace: "aura"
-    WlrLayershell.layer: over ? WlrLayer.Overlay : WlrLayer.Top
-    // A fullscreen app covers the bar, a maximized one does not. A panel opened there comes up over the app. Hyprland would leave the bar in
-    // sight afterwards, so it hides itself until the app is no longer fullscreen.
-    readonly property bool covered: Shell.fullscreenOn(monitor)
-    property bool over: false
-    readonly property bool shy: over && !held
-    onHeldChanged: if (held && covered) over = true
-    onCoveredChanged: if (!covered) over = false
+    // Always in front, and hidden while an app is fullscreen on this screen (a maximized one does not count). It must not wait below the app and
+    // come up when it is needed: what is covered gets no frames from Hyprland, and without a frame Qt never says that it wants to come up.
+    WlrLayershell.layer: WlrLayer.Overlay
+    readonly property bool covered: Shell.fullscreenOn(modelData.name)
+    readonly property bool shy: covered && !held
+    readonly property bool glimpse: covered && island.level     // volume and brightness show up there too, alone
     WlrLayershell.keyboardFocus: held ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     mask: shy ? none : held ? null : pills
     Region { id: none }
     Region { id: pills; regions: [ Region { item: left }, Region { item: island }, Region { item: right },
         Region { x: island.x; y: 0; width: island.width; height: Theme.gap } ] }      // up to the edge of the screen
-    BackgroundEffect.blurRegion: shy ? none : glassy
+    BackgroundEffect.blurRegion: !shy ? glassy : glimpse ? alone : none
+    Region { id: alone; item: island; radius: island.radius }
     Region { id: glassy; regions: [
         Region { item: left; radius: Theme.bar / 2 }, Region { item: island; radius: island.radius }, Region { item: right; radius: Theme.bar / 2 } ] }
 
@@ -49,15 +48,23 @@ PanelWindow {
     Item {
         anchors.fill: parent
         opacity: win.shy ? 0 : 1
-        Behavior on opacity { NumberAnimation { duration: 180 } }
+        visible: opacity > 0        // nothing moves in there while it is hidden
+        Behavior on opacity { NumberAnimation { duration: 140 } }
         LeftPill { id: left; monitor: win.monitor; x: Theme.gap + walk.dx; y: Theme.gap + walk.dy }
+        RightPill { id: right; y: Theme.gap + walk.dy; x: win.width - width - Theme.gap + walk.dx }
+    }
+    Item {
+        anchors.fill: parent
+        opacity: win.shy && !win.glimpse ? 0 : 1
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 140 } }
         Island {
             id: island
+            quiet: win.shy
             screenName: win.modelData.name
             mode: win.mode
             y: Theme.gap + walk.dy
             x: Math.round((win.width - width) / 2 * Screen.devicePixelRatio) / Screen.devicePixelRatio + walk.dx
         }
-        RightPill { id: right; y: Theme.gap + walk.dy; x: win.width - width - Theme.gap + walk.dx }
     }
 }

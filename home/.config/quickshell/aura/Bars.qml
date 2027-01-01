@@ -5,7 +5,7 @@ Row {
     property real size: 16
     spacing: 2
     Repeater {
-        model: 8
+        model: parent.visible ? 8 : 0
         Rectangle {
             required property int index
             anchors.verticalCenter: parent.verticalCenter

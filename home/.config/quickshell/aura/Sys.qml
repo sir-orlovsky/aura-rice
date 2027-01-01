@@ -164,6 +164,7 @@ Singleton {
                     // "-u" without the name of an app: everything gets updated, also when that brings a few new parts along
                     const all = line => / (-[a-zA-Z]*u|--sysupgrade)/.test(line) && !/ [^-\s]/.test(line.replace(/.*?pacman/, "").replace(/ --config \S+/, ""))
                     if (begins) { if (root.installing) root.pacDoing = / (-[a-z]*R|--remove)/.test(run) ? "Uninstalling" : all(run) ? "Updating" : "Installing"; return }
+                    Shell.found = ({})      // new apps, new icons
                     if (last !== root.pacSeen && root.pacSeen) root.tell(Object.assign({ kind: "text" },
                         !what ? { icon: "delete", text: "Uninstalled", color: Theme.bad }
                         : all(by) || !what.includes("new") ? { icon: "arrow_sync", text: "Updated", color: Theme.news }

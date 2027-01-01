@@ -45,7 +45,7 @@ The window is gone at once, so nothing makes you wait. Only its picture flies in
 The middle of the bar is a clock until something happens. Then it shows it for a moment: volume, brightness, charging, Wi-Fi,
 Bluetooth, keyboard layout, the next song, a finished download, and notifications.
 Point at the clock for a moment and the panel opens. It closes when you leave, and typing still goes to your window.
-Super opens it too, also over a fullscreen app.
+Super opens it too, also over a fullscreen app. Volume and brightness show up there as well, everything else waits.
 
 - **Apps:** installing ends in a green "Installed", an update in a blue "Updated", removing in a red "Uninstalled". It reads pacman's log, so a cancelled run shows nothing.
 - **Messages:** the app you are using right now doesn't pop up its messages, they wait in the panel. Urgent ones always pop up. Terminals and Firefox decide on their own.

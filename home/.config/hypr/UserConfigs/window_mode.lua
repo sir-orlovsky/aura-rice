@@ -444,8 +444,9 @@ local function tile_at(p)
     return nil
   end
   for _, layer in ipairs(hl.get_layers()) do
-    -- With no panel open, Aura's surface is taller than its bar: below the bar, clicks go through to the window.
-    local height = layer.namespace == "aura" and layer.h <= 150 and 50 or layer.h
+    -- Aura's surface is always as tall as its panels. With none open, clicks below the bar go through to the window.
+    local open = layer.monitor and aura_open == layer.monitor.name -- told by Aura (Shell.qml)
+    local height = layer.namespace == "aura" and not open and 50 or layer.h
     if layer.mapped and layer.layer >= 2 and inside(p, layer.x, layer.y, layer.w, height) then
       return nil
     end

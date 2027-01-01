@@ -32,7 +32,7 @@ Rectangle {
         IconImage {
             anchors.centerIn: parent
             implicitSize: root.note?.image ? 40 : 24
-            source: root.note?.image || Quickshell.iconPath(root.note?.appIcon || root.note?.desktopEntry || (root.note?.appName ?? "").toLowerCase(), "dialog-information")
+            source: root.note?.image || Shell.picture(root.note?.appIcon || root.note?.desktopEntry || (root.note?.appName ?? "").toLowerCase(), "dialog-information")
         }
     }
     Column {
