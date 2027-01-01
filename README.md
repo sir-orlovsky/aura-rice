@@ -141,7 +141,7 @@ After a change to the Hyprland files, save the file and it is used at once. The 
 | Fixed monitor positions, otherwise automatic | `hypr/UserConfigs/monitors.lua`, also by name: `output = "desc:Dell Inc. ..."` |
 | Adaptive sync, on for fullscreen games | `hypr/UserConfigs/user_settings.lua`: `vrr`, 0 turns it off |
 | When the screens turn off and lock | `hypr/hypridle.conf`, in seconds |
-| Which screen is desktop 1, 2, 3 | `hypr/UserConfigs/workspaces.lua`: `desks`. Without it: left to right, the laptop last |
+| Which screen is desktop 1, 2, 3 | `hypr/UserConfigs/workspaces.lua`: `desks`. Without it: left to right, the laptop last. Games use the screen of desktop 1 |
 | Your shortcuts | `hypr/UserConfigs/user_keybinds.lua` |
 
 Running `./install.sh` again replaces these files, except for the monitors.
