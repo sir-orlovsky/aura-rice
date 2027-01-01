@@ -22,6 +22,8 @@ mkdir -p "$new/.local/state"; { echo '[State]'; grep -m1 '^State=' ~/.local/stat
 # --- what only fits this laptop
 # which screens stand on my desks
 sed -i '/^local desks = {$/,/^}$/c\local desks = {\n  -- { "Dell Inc. DELL U2720Q", "DP-2" }, -- an example: the Dell is 1, whatever is in DP-2 is 2\n}' "$new/.config/hypr/UserConfigs/workspaces.lua"
+# the live version of my own wallpaper: wallpapers stay out
+rm -f "$new/.config/quickshell/aura/Sky.qml" "$new"/.config/quickshell/aura/sky.frag*; sed -i '/^    Sky {}$/d' "$new/.config/quickshell/aura/shell.qml"
 # my own screens
 sed -i -e "/^-- The laptop's own screen at/d" -e '/^hl\.monitor({ output = "\(eDP-1\|desc:\)/d' -e '/^-- The \(Lenovo\|Dell\) /d' "$new/.config/hypr/UserConfigs/monitors.lua"; sed -i -z 's/\n\n*$/\n/' "$new/.config/hypr/UserConfigs/monitors.lua"
 sed -i -e '/^-- hypr-computer: each agent/d' -e '/agent-places\.lua/d' "$new/.config/hypr/UserConfigs/user_window_rules.lua"

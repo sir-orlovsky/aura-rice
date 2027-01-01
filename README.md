@@ -137,6 +137,7 @@ After a change to the Hyprland files, save the file and it is used at once. The 
 | Keyboard, set to Swiss, Russian and US | `hypr/UserConfigs/user_settings.lua`: `kb_layout` |
 | Everything too big or too small | `hypr/UserConfigs/monitors.lua`: `hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1.25 })`, a smaller number makes things smaller |
 | Fixed monitor positions, otherwise automatic | `hypr/UserConfigs/monitors.lua`, also by name: `output = "desc:Dell Inc. ..."` |
+| Adaptive sync, on for fullscreen games | `hypr/UserConfigs/user_settings.lua`: `vrr`, 0 turns it off |
 | When the screens turn off and lock | `hypr/hypridle.conf`, in seconds |
 | Which screen is desktop 1, 2, 3 | `hypr/UserConfigs/workspaces.lua`: `desks`. Without it: left to right, the laptop last |
 | Your shortcuts | `hypr/UserConfigs/user_keybinds.lua` |

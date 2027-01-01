@@ -198,6 +198,7 @@ local function config_by_description(configs, name)
             copy[key] = value
           end
           copy.output = name
+          copy.transform = copy.transform or 0 -- the socket may still be turned from the last monitor
           return copy
         end
       end
@@ -282,6 +283,7 @@ local function apply_laptop_monitor_layout(trigger_refresh)
         hl.monitor({
           output = ext_name,
           disabled = false,
+          transform = 0,
           mode = default_fallback.mode or "preferred",
           position = default_fallback.position or "auto",
           scale = default_fallback.scale or "auto",

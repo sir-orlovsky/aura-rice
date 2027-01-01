@@ -39,9 +39,10 @@ Singleton {
     function px(n, ratio) { return Math.max(1, Math.floor(n * ratio)) / ratio }
     function even(v) { return Math.ceil(v / 8) * 8 }
 
+    signal repainted()
     readonly property string wallpaper: Quickshell.env("HOME") + "/.config/hypr/wallpaper_effects/.wallpaper_current"
     FileView { path: root.wallpaper; preload: false; watchChanges: true; onFileChanged: again.restart() }
-    Timer { id: again; interval: 400; onTriggered: { colours.source = ""; colours.source = "file://" + root.wallpaper } }
+    Timer { id: again; interval: 400; onTriggered: { root.repainted(); colours.source = ""; colours.source = "file://" + root.wallpaper } }
     ColorQuantizer {
         id: colours
         source: "file://" + root.wallpaper

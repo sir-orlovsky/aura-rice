@@ -160,3 +160,6 @@ apply_window_rule({
 })
 apply_window_rule({ name = "solid-proton-games", match = { xdg_tag = "^(proton-game)$" }, opacity = "1.0 1.0 1.0" })
 apply_window_rule({ name = "solid-picture-in-picture", match = { title = "(?i)^(picture[- ]in[- ]picture|bild[- ]im[- ]bild)$" }, opacity = "1.0 1.0 1.0" })
+
+-- Games may use adaptive sync (misc.vrr in user_settings.lua).
+hl.window_rule({ name = "games-sync", match = { class = "^(steam_app_.*|gamescope)$" }, content = "game" })

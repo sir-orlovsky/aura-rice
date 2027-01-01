@@ -54,6 +54,9 @@ for _, name in ipairs({ "logitech-pro-x-2", "logitech-usb-receiver", "logitech-u
   end
 end
 
+-- Adaptive sync only for games in fullscreen (the rule "games-sync" in user_window_rules.lua), so nothing else can flicker on an OLED. 0 = off.
+hl.config({ misc = { vrr = 3 } })
+
 -- The colour behind everything until the wallpaper is there: the login screen's night sky instead of grey.
 hl.config({ misc = { background_color = "rgb(05060b)" } })
 -- Three fingers up or down shows all windows (the defaults zoomed the screen). A default has to be unset first.
