@@ -62,6 +62,7 @@ The two accent colours come from your wallpaper and are used for the bar, the wi
 - **Windows behave like on Windows:** minimize, snap to the sides, and every app opens again where and how you closed it. A fullscreen app is still fullscreen when you come back to it.
 - **Terminal:** Ctrl+A selects what you typed, Ctrl+C, X and V copy, cut and paste. Ctrl+Shift+C stops a program.
 - **Night light** from 20:00 to 07:00.
+- **Kind to OLED screens:** the screens turn off after 5 minutes without you, and the bar walks in a small circle, one pixel every three minutes.
 
 ## Lock and login screen
 
@@ -118,7 +119,7 @@ The script updates the system, asks before it installs packages, and moves your 
 | Super+X, then Super+Z | Minimize, bring back |
 | Super+Q / Super+Ctrl+Q | Close the window / quit the whole program, also in the background |
 | Super+Space | Window floats or sits in the grid |
-| Super+L | Lock |
+| Super+L / Super+Shift+L | Lock / lock and turn the screens off |
 | Super+H | All shortcuts |
 
 ## Make it yours
@@ -136,6 +137,7 @@ After a change to the Hyprland files, save the file and it is used at once. The 
 | Keyboard, set to Swiss, Russian and US | `hypr/UserConfigs/user_settings.lua`: `kb_layout` |
 | Everything too big or too small | `hypr/UserConfigs/monitors.lua`: `hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1.25 })`, a smaller number makes things smaller |
 | Fixed monitor positions, otherwise automatic | `hypr/UserConfigs/monitors.lua`, also by name: `output = "desc:Dell Inc. ..."` |
+| When the screens turn off and lock | `hypr/hypridle.conf`, in seconds |
 | Which screen is desktop 1, 2, 3 | `hypr/UserConfigs/workspaces.lua`: `desks`. Without it: left to right, the laptop last |
 | Your shortcuts | `hypr/UserConfigs/user_keybinds.lua` |
 
