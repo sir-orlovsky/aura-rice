@@ -9,7 +9,7 @@ Item {
     required property var monitor
     height: Theme.bar
     width: row.width + 8
-    Behavior on width { SpringAnimation { spring: 4.2; damping: .38; epsilon: .3 } }
+    Behavior on width { Spring { spring: 4.2; damping: .38; epsilon: .3 } }
 
     readonly property var windows: Hyprland.toplevels.values.filter(t => t.monitor === monitor && t.workspace
         && /^(\d+|special:minimized|special:underlay-\d+)$/.test(t.workspace.name))
@@ -32,7 +32,7 @@ Item {
                 color: markArea.containsMouse ? Theme.a1 : "#1793d1"
                 Behavior on color { ColorAnimation { duration: 160 } }
                 scale: markArea.pressed ? .8 : markArea.containsMouse ? 1.18 : 1
-                Behavior on scale { SpringAnimation { spring: 5; damping: .25 } }
+                Behavior on scale { Spring { spring: 5; damping: .25 } }
             }
             MouseArea { id: markArea; anchors.fill: parent; hoverEnabled: true; onClicked: Shell.toggle("launcher") }
         }
@@ -44,7 +44,7 @@ Item {
             height: parent.height
             width: root.open ? icons.width : count.width
             clip: true
-            Behavior on width { SpringAnimation { spring: 4.2; damping: .38; epsilon: .3 } }
+            Behavior on width { Spring { spring: 4.2; damping: .38; epsilon: .3 } }
             HoverHandler { id: hover; onHoveredChanged: if (!hovered) shut.restart() }
             Timer { id: shut; interval: 260 }
 
@@ -59,7 +59,7 @@ Item {
                 SequentialAnimation {       // a window just landed here
                     id: bump
                     NumberAnimation { target: count; property: "scale"; to: 1.35; duration: 90; easing.type: Easing.OutCubic }
-                    SpringAnimation { target: count; property: "scale"; to: 1; spring: 5; damping: .18 }
+                    Spring { target: count; property: "scale"; to: 1; spring: 5; damping: .18 }
                 }
                 Connections { target: Shell; function onMinimized() { bump.restart() } }
             }
@@ -78,14 +78,14 @@ Item {
                         readonly property string cls: modelData.wayland?.appId ?? ""
                         width: 32; height: icons.height
                         scale: root.open ? 1 : .4
-                        Behavior on scale { SequentialAnimation { PauseAnimation { duration: root.open ? Math.max(0, Math.min(app.index, 8)) * 22 : 0 } SpringAnimation { spring: 5; damping: .26 } } }
+                        Behavior on scale { SequentialAnimation { PauseAnimation { duration: root.open ? Math.max(0, Math.min(app.index, 8)) * 22 : 0 } Spring { spring: 5; damping: .26 } } }
                         IconImage {
                             anchors.centerIn: parent
                             implicitSize: 20
                             source: Shell.icon(app.cls)
                             opacity: root.away(app.modelData) ? .45 : 1
                             scale: appArea.pressed ? .85 : appArea.containsMouse ? 1.2 : 1
-                            Behavior on scale { SpringAnimation { spring: 6; damping: .28 } }
+                            Behavior on scale { Spring { spring: 6; damping: .28 } }
                         }
                         Rectangle {
                             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 3.2 }
@@ -93,7 +93,7 @@ Item {
                             width: app.modelData.activated ? 12 : 4
                             color: app.modelData.activated ? Theme.a1 : Theme.muted
                             visible: !root.away(app.modelData)
-                            Behavior on width { SpringAnimation { spring: 5; damping: .3 } }
+                            Behavior on width { Spring { spring: 5; damping: .3 } }
                         }
                         MouseArea {
                             id: appArea

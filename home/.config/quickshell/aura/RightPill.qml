@@ -8,7 +8,7 @@ Item {
     id: root
     height: Theme.bar
     width: row.width + 8
-    Behavior on width { SpringAnimation { spring: 4.2; damping: .4; epsilon: .3 } }
+    Behavior on width { Spring { spring: 4.2; damping: .4; epsilon: .3 } }
     Glass { anchors.fill: parent }
     Row {
         id: row

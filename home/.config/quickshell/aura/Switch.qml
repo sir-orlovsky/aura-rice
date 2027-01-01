@@ -13,7 +13,7 @@ Rectangle {
     color: on ? Theme.active : area.containsMouse ? Theme.hover : Theme.faint
     scale: area.pressed ? .96 : 1
     Behavior on color { ColorAnimation { duration: 160 } }
-    Behavior on scale { SpringAnimation { spring: 6; damping: .3 } }
+    Behavior on scale { Spring { spring: 6; damping: .3 } }
     Sym { id: s; x: 12; width: 20; height: parent.height; name: root.sym; size: 20; color: root.on ? Theme.ink : Theme.muted }
     Column {
         anchors { left: s.right; leftMargin: 12; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }

@@ -45,6 +45,7 @@ The window is gone at once, so nothing makes you wait. Only its picture flies in
 The middle of the bar is a clock until something happens. Then it shows it for a moment: volume, brightness, charging, Wi-Fi,
 Bluetooth, keyboard layout, the next song, a finished download, and notifications.
 Point at the clock for a moment and the panel opens. It closes when you leave, and typing still goes to your window.
+Super opens it too, also over a fullscreen app.
 
 - **Apps:** installing ends in a green "Installed", an update in a blue "Updated", removing in a red "Uninstalled". It reads pacman's log, so a cancelled run shows nothing.
 - **Messages:** the app you are using right now doesn't pop up its messages, they wait in the panel. Urgent ones always pop up. Terminals and Firefox decide on their own.
@@ -135,6 +136,7 @@ After a change to the Hyprland files, save the file and it is used at once. The 
 | Bar colours that are not from the wallpaper | `quickshell/aura/Theme.qml` |
 | Mouse: no acceleration with a Logitech receiver | `hypr/UserConfigs/user_settings.lua`: `hl.device` |
 | Keyboard, set to Swiss, Russian and US | `hypr/UserConfigs/user_settings.lua`: `kb_layout` |
+| Keyboard languages on the login screen, Alt+Space switches | `sudo localectl --no-convert set-x11-keymap us,ch,ru`, the first one is active after starting |
 | Everything too big or too small | `hypr/UserConfigs/monitors.lua`: `hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1.25 })`, a smaller number makes things smaller |
 | Fixed monitor positions, otherwise automatic | `hypr/UserConfigs/monitors.lua`, also by name: `output = "desc:Dell Inc. ..."` |
 | Adaptive sync, on for fullscreen games | `hypr/UserConfigs/user_settings.lua`: `vrr`, 0 turns it off |

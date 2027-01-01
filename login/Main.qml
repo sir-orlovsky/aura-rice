@@ -137,6 +137,7 @@ Rectangle {
                     selectionColor: root.a1; clip: true
                     onAccepted: root.login()
                     onTextEdited: root.problem = ""
+                    Keys.onPressed: event => { if (event.key === Qt.Key_Space && (event.modifiers & Qt.AltModifier)) { root.nextLayout(); event.accepted = true } }
                     Words { visible: password.text === ""; anchors.verticalCenter: parent.verticalCenter; text: root.busy ? "One moment" : "Password"; color: root.muted }
                 }
                 Rectangle {
@@ -172,8 +173,8 @@ Rectangle {
             Pill {
                 readonly property var all: keyboard.layouts
                 visible: all.length > 0
-                text: all.length ? all[keyboard.currentLayout].longName : ""
-                onChosen: if (all.length > 1) keyboard.currentLayout = (keyboard.currentLayout + 1) % all.length
+                text: all.length ? all[keyboard.currentLayout].longName + (all.length > 1 ? "  ·  Alt+Space" : "") : ""
+                onChosen: { root.nextLayout(); password.forceActiveFocus() }
             }
             Repeater {
                 model: [["sleep", sddm.canSuspend, "suspend"], ["arrow_counterclockwise", sddm.canReboot, "reboot"], ["power", sddm.canPowerOff, "powerOff"]]
@@ -188,5 +189,6 @@ Rectangle {
         }
     }
     NumberAnimation { id: leave; target: stage; property: "opacity"; to: 0; duration: 260 }
+    function nextLayout() { const n = keyboard.layouts.length; if (n > 1) keyboard.currentLayout = (keyboard.currentLayout + 1) % n }
     Component.onCompleted: password.forceActiveFocus()
 }

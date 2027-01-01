@@ -9,7 +9,7 @@ PanelWindow {
     id: win
     property var from: ({ x: 0, y: 0, w: 1, h: 1 })
     property var source: null
-    screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+    screen: Shell.hereScreen
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"

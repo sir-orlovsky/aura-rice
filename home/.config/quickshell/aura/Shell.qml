@@ -11,11 +11,23 @@ Singleton {
     property string screen: ""
     property bool peek: false          // opened by pointing at the clock: closes when the pointer leaves, the keyboard stays with the window in use
     property string typed: ""          // typed while the hub was open; the app search starts with it
+    // The monitor in use. Right after a cable was plugged in, Quickshell may not know it yet, so the name from Hyprland's own message counts.
+    property string told: ""
+    readonly property string here: {
+        const real = n => !!n && Quickshell.screens.some(s => s.name === n), known = Hyprland.focusedMonitor?.name ?? ""
+        return real(told) ? told : real(known) ? known : Quickshell.screens[0]?.name ?? ""
+    }
+    readonly property var hereScreen: Quickshell.screens.find(s => s.name === here) ?? Quickshell.screens[0]
+    Connections { target: Quickshell; function onScreensChanged() { if (root.mode !== "" && !Quickshell.screens.some(s => s.name === root.screen)) root.close() } }
+
     signal minimized(var window)      // { address, x, y, w, h }
     signal overview()
 
+    // Sizes and states of the windows are asked again shortly after something changed.
+    function fullscreenOn(monitor) { const at = monitor?.activeWorkspace; return !!at && Hyprland.toplevels.values.some(t => t.workspace === at && t.lastIpcObject?.fullscreen >= 2) }
+    Timer { id: ask; interval: 120; running: true; onTriggered: Hyprland.refreshToplevels() }
     function toggle(what) {
-        const here = Hyprland.focusedMonitor?.name ?? ""
+        if (what !== "hub" && what !== "launcher") return
         if (mode === what && screen === here && !peek) { mode = ""; return }
         peek = false; screen = here; mode = what
     }
@@ -52,6 +64,8 @@ Singleton {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
+            if (event.name === "focusedmon") root.told = event.data.split(",")[0]
+            if (/^(openwindow|closewindow|movewindow|changefloatingmode|fullscreen|workspace|focusedmon|monitoradded|monitorremoved)/.test(event.name)) ask.restart()
             if (event.name !== "custom") return
             const [word, what, address, x, y, w, h] = event.data.split(" ")
             if (word !== "aura") return

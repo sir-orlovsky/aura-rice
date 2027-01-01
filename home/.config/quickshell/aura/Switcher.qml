@@ -13,7 +13,7 @@ PanelWindow {
     property int chosen: 0
     property bool shown: false
     property bool stay: false          // Super+A: all windows, stays open until something is chosen
-    screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+    screen: Shell.hereScreen
     visible: shown || fade.running
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
@@ -105,7 +105,7 @@ PanelWindow {
         opacity: win.shown ? 1 : 0
         scale: win.shown ? 1 : .94
         Behavior on opacity { NumberAnimation { id: fade; duration: 110 } }
-        Behavior on scale { SpringAnimation { spring: 5; damping: .4 } }
+        Behavior on scale { Spring { spring: 5; damping: .4 } }
         focus: true
         Keys.onPressed: event => {
             const step = { [Qt.Key_Left]: -1, [Qt.Key_Right]: 1, [Qt.Key_Tab]: 1 }[event.key]
@@ -122,9 +122,9 @@ PanelWindow {
             visible: at !== null
             x: box.pad + (at?.x ?? 0); y: box.pad + (at?.y ?? 0); width: at?.w ?? 0; height: at?.h ?? 0; radius: Theme.tile
             color: Theme.hover; border { width: Theme.px(2, Screen.devicePixelRatio); color: Theme.a1 }
-            Behavior on x { SpringAnimation { spring: 6; damping: .42 } }
-            Behavior on y { SpringAnimation { spring: 6; damping: .42 } }
-            Behavior on width { SpringAnimation { spring: 6; damping: .42 } }
+            Behavior on x { Spring { spring: 6; damping: .42 } }
+            Behavior on y { Spring { spring: 6; damping: .42 } }
+            Behavior on width { Spring { spring: 6; damping: .42 } }
         }
         Repeater {
             model: ScriptModel { values: win.list }

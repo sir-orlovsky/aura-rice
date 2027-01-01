@@ -110,7 +110,7 @@ Item {
                     color: on ? Theme.active : actArea.containsMouse ? Theme.hover : Theme.faint
                     scale: actArea.pressed ? .94 : 1
                     Behavior on color { ColorAnimation { duration: 120 } }
-                    Behavior on scale { SpringAnimation { spring: 6; damping: .3 } }
+                    Behavior on scale { Spring { spring: 6; damping: .3 } }
                     Sym { anchors.centerIn: parent; name: act.modelData[0]; size: 20; color: act.hold && sure.running ? Theme.bad : Theme.ink }
                     MouseArea {
                         id: actArea
@@ -142,7 +142,7 @@ Item {
             delegate: NoteCard { required property var modelData; width: list.width; note: modelData }
             add: Transition { NumberAnimation { properties: "opacity"; from: 0; to: 1; duration: 200 } }
             remove: Transition { ParallelAnimation { NumberAnimation { property: "opacity"; to: 0; duration: 160 } NumberAnimation { property: "x"; to: 80; duration: 200; easing.type: Easing.InCubic } } }
-            displaced: Transition { SpringAnimation { property: "y"; spring: 4; damping: .4 } }
+            displaced: Transition { Spring { property: "y"; spring: 4; damping: .4 } }
             Label { anchors.centerIn: parent; visible: list.count === 0; text: Sys.quiet ? "Quiet is on" : "All caught up"; color: Theme.muted }
         }
         Column {

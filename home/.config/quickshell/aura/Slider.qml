@@ -13,7 +13,7 @@ Rectangle {
         height: parent.height; radius: parent.radius
         width: Math.max(root.height, root.width * root.value)
         gradient: AuraGradient {}
-        Behavior on width { enabled: !area.pressed; SpringAnimation { spring: 5; damping: .45 } }
+        Behavior on width { enabled: !area.pressed; Spring { spring: 5; damping: .45 } }
     }
     Sym { width: root.height; height: parent.height; name: root.sym; size: 20; color: "#0a0c12" }
     MouseArea {

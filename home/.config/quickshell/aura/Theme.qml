@@ -37,6 +37,7 @@ Singleton {
     readonly property int title: 16
     // lines: n real pixels on the screen they are on. In use: Theme.px(1, Screen.devicePixelRatio)
     function px(n, ratio) { return Math.max(1, Math.floor(n * ratio)) / ratio }
+    readonly property int deck: 544            // height of the bar's window: the tallest panel, its gap and the glow
     function even(v) { return Math.ceil(v / 8) * 8 }
 
     signal repainted()

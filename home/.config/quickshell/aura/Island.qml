@@ -9,15 +9,15 @@ Item {
     required property string screenName
     property string mode: ""
     property var event: null
-    readonly property bool mine: (Hyprland.focusedMonitor?.name ?? screenName) === screenName
+    readonly property bool mine: Shell.here === screenName
     readonly property string view: mode !== "" ? mode : event ? (event.kind === "note" ? "note" : "event") : "rest"
     readonly property var size: ({
         rest: [Theme.even(rest.width + 32), Theme.bar], event: [Math.min(560, Theme.even(happening.width + 32)), 40], note: [432, 72], hub: [824, 416], launcher: [656, 472]
     })[view]
     property real radius: Math.min(height / 2, view === "hub" || view === "launcher" ? Theme.panel : 24)
     width: size[0]; height: size[1]
-    Behavior on width { SpringAnimation { spring: 3.6; damping: .34; epsilon: .3 } }
-    Behavior on height { SpringAnimation { spring: 3.6; damping: .36; epsilon: .3 } }
+    Behavior on width { Spring { spring: 3.6; damping: .34; epsilon: .3 } }
+    Behavior on height { Spring { spring: 3.6; damping: .36; epsilon: .3 } }
 
     Connections {
         target: Sys
@@ -42,6 +42,8 @@ Item {
         tone2: root.event?.color ?? Sys.busyColor ?? Theme.a2
     }
 
+    MouseArea { anchors.fill: parent; enabled: root.mode !== "" }      // an empty spot in the open panel is not "somewhere else"
+
     component Face: Item {      // one state of the island; faces swap by growing in and shrinking out
         property bool on: false
         anchors.centerIn: parent
@@ -49,7 +51,7 @@ Item {
         scale: on ? 1 : .82
         visible: opacity > .01
         Behavior on opacity { NumberAnimation { duration: on ? 190 : 90; easing.type: Easing.OutCubic } }
-        Behavior on scale { SpringAnimation { spring: 4.5; damping: .36 } }
+        Behavior on scale { Spring { spring: 4.5; damping: .36 } }
     }
 
     Item {
@@ -96,7 +98,7 @@ Item {
                     Rectangle {
                         height: parent.height; radius: 3
                         width: Math.max(6, parent.width * (happening.e?.value ?? 0))
-                        Behavior on width { SpringAnimation { spring: 5; damping: .42 } }
+                        Behavior on width { Spring { spring: 5; damping: .42 } }
                         gradient: AuraGradient {}
                     }
                 }
@@ -122,7 +124,7 @@ Item {
             opacity: root.mode === "hub" ? 1 : 0
             scale: root.mode === "hub" ? 1 : .86
             Behavior on opacity { NumberAnimation { duration: root.mode === "hub" ? 260 : 110 } }
-            Behavior on scale { SpringAnimation { spring: 4; damping: .4 } }
+            Behavior on scale { Spring { spring: 4; damping: .4 } }
             sourceComponent: Hub {}
         }
         Loader {
@@ -132,7 +134,7 @@ Item {
             opacity: root.mode === "launcher" ? 1 : 0
             scale: root.mode === "launcher" ? 1 : .86
             Behavior on opacity { NumberAnimation { duration: root.mode === "launcher" ? 220 : 110 } }
-            Behavior on scale { SpringAnimation { spring: 4; damping: .4 } }
+            Behavior on scale { Spring { spring: 4; damping: .4 } }
             sourceComponent: Launcher {}
         }
     }
