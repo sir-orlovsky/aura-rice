@@ -47,7 +47,12 @@ hl.config({
 })
 
 -- No acceleration for the Logitech mouse: the same hand movement always moves the pointer equally far. The touchpad keeps its own.
-hl.device({ name = "logitech-usb-receiver", accel_profile = "flat", sensitivity = 0 })
+-- It has another name with every receiver and driver, and sometimes a number behind it.
+for _, name in ipairs({ "logitech-pro-x-2", "logitech-usb-receiver", "logitech-usb-receiver-mouse" }) do
+  for _, number in ipairs({ "", "-1", "-2", "-3" }) do
+    hl.device({ name = name .. number, accel_profile = "flat", sensitivity = 0 })
+  end
+end
 
 -- The colour behind everything until the wallpaper is there: the login screen's night sky instead of grey.
 hl.config({ misc = { background_color = "rgb(05060b)" } })

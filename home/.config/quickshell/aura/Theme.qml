@@ -35,9 +35,8 @@ Singleton {
     readonly property int caption: 12
     readonly property int body: 14
     readonly property int title: 16
-    readonly property real dpr: Quickshell.screens[0]?.devicePixelRatio ?? 1
-    readonly property real hair: Math.max(1, Math.floor(dpr)) / dpr          // exactly one real pixel
-    readonly property real stroke: Math.max(1, Math.floor(2 * dpr)) / dpr    // exactly two
+    // lines: n real pixels on the screen they are on. In use: Theme.px(1, Screen.devicePixelRatio)
+    function px(n, ratio) { return Math.max(1, Math.floor(n * ratio)) / ratio }
     function even(v) { return Math.ceil(v / 8) * 8 }
 
     readonly property string wallpaper: Quickshell.env("HOME") + "/.config/hypr/wallpaper_effects/.wallpaper_current"

@@ -9,7 +9,7 @@ take() { # take PATH [rsync options]: copy ~/PATH, links become real files
 }
 take .config/hypr --exclude='/wallpaper_effects' --exclude='/shaders' --exclude='.current_wallpaper*' --exclude='.initial_startup_done' --exclude='/agent-places.lua' --exclude='*.bak'
 take .config/quickshell
-take .config/kitty; take .config/bashrc; take .config/ohmyposh/graphite.toml
+take .config/kitty; take .config/bashrc; take .config/ohmyposh/graphite.toml; take .config/spotify-flags.conf
 take .config/swaync/images; take .config/swaync/icons; take .config/rofi
 take .config/qt6ct; take .config/gtk-4.0; take .config/gtk-3.0 --exclude=bookmarks
 take .config/fastfetch/arch-welcome.txt; take .config/kdeglobals; take .config/dolphinrc
@@ -20,10 +20,10 @@ take .config/systemd/user/hyprpolkitagent.service.d; take .config/systemd/user/x
 mkdir -p "$new/.local/state"; { echo '[State]'; grep -m1 '^State=' ~/.local/state/dolphinstaterc; } > "$new/.local/state/dolphinstaterc"   # which side panels are open
 
 # --- what only fits this laptop
-sed -i -E '/^hl\.workspace_rule\(\{.*monitor = "desc:/d; /^-- Pin workspaces 1-3 to monitors/,/^-- keeps working even if/d' "$new/.config/hypr/UserConfigs/workspaces.lua"
-# the size of my own screen
-sed -i -e "/^-- The laptop's own screen at/d" -e '/^hl\.monitor({ output = "eDP-1"/d' "$new/.config/hypr/UserConfigs/monitors.lua"; sed -i -z 's/\n\n*$/\n/' "$new/.config/hypr/UserConfigs/monitors.lua"
-sed -i "s/^-- Desktops 1-3 belong to the external monitors above, so Hyprland starts/-- If desktops 1-3 belong to external monitors, Hyprland starts/" "$new/.config/hypr/UserConfigs/workspaces.lua"
+# which screens stand on my desks
+sed -i '/^local desks = {$/,/^}$/c\local desks = {\n  -- { "Dell Inc. DELL U2720Q", "DP-2" }, -- an example: the Dell is 1, whatever is in DP-2 is 2\n}' "$new/.config/hypr/UserConfigs/workspaces.lua"
+# my own screens
+sed -i -e "/^-- The laptop's own screen at/d" -e '/^hl\.monitor({ output = "\(eDP-1\|desc:\)/d' -e '/^-- The \(Lenovo\|Dell\) /d' "$new/.config/hypr/UserConfigs/monitors.lua"; sed -i -z 's/\n\n*$/\n/' "$new/.config/hypr/UserConfigs/monitors.lua"
 sed -i -e '/^-- hypr-computer: each agent/d' -e '/agent-places\.lua/d' "$new/.config/hypr/UserConfigs/user_window_rules.lua"
 sed -i -E "s/^place='.*'/place=''/; s/^# Another place: .*/# The place: install.sh --city NAME writes it here. Empty: no weather./" "$new/.local/bin/lock-weather"
 sed -i -E '/^ViewPropsTimestamp=/d' "$new/.config/dolphinrc"
@@ -47,6 +47,7 @@ for d in "$new" "$new.login" "$new.system"; do
   if find "$d" -type l | grep .; then echo "^ links are not allowed"; bad=1; fi
   if find "$d" -type f -size +300k | grep .; then echo "^ large files, a wallpaper?"; bad=1; fi
 done
+if grep -rnE '^[^-]*"(desc:[A-Z]|[A-Z][A-Za-z. ]+ (Inc\.|Limited|Company) )' "$new/.config/hypr/UserConfigs"; then echo "^ a monitor of mine"; bad=1; fi
 [ $bad = 0 ] || { echo "STOPPED: see above. Nothing was changed." >&2; exit 1; }
 mkdir -p "$out" login icons system
 rsync -rpt --delete "$new/" "$out/"; rsync -rpt --delete "$new.login/" login/; rsync -rpt --delete "$new.system/" system/

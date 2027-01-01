@@ -137,6 +137,11 @@ Item {
         }
     }
 
+    // Pointing at the clock for a moment opens the hub, leaving closes it again. A click or the Super key keeps it open.
+    HoverHandler { id: pointer; margin: Theme.gap; onHoveredChanged: { if (hovered) { leave.stop(); stay.restart() } else { stay.stop(); leave.restart() } } }
+    Timer { id: stay; interval: 180; onTriggered: if (pointer.hovered && root.view !== "note") Shell.point(root.screenName) }
+    Timer { id: leave; interval: 320; onTriggered: if (!pointer.hovered && Shell.peek && root.mode !== "") Shell.close() }
+
     SystemClock { id: clock; precision: SystemClock.Minutes }
-    MouseArea { anchors.fill: parent; enabled: root.view === "rest" || root.view === "event"; onClicked: Shell.toggle("hub"); onWheel: wheel => Sys.setVolume(Sys.volume + wheel.angleDelta.y / 120 * .05) }
+    MouseArea { anchors.fill: parent; enabled: root.view === "rest" || root.view === "event"; onClicked: Shell.toggle("hub"); onWheel: wheel => { stay.stop(); Sys.setVolume(Sys.volume + wheel.angleDelta.y / 120 * .05) } }
 }

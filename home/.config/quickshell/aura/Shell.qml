@@ -9,16 +9,19 @@ Singleton {
     id: root
     property string mode: ""           // "", "hub" or "launcher"
     property string screen: ""
+    property bool peek: false          // opened by pointing at the clock: closes when the pointer leaves, the keyboard stays with the window in use
     property string typed: ""          // typed while the hub was open; the app search starts with it
     signal minimized(var window)      // { address, x, y, w, h }
     signal overview()
 
     function toggle(what) {
         const here = Hyprland.focusedMonitor?.name ?? ""
-        if (mode === what && screen === here) { mode = ""; return }
-        screen = here; mode = what
+        if (mode === what && screen === here && !peek) { mode = ""; return }
+        peek = false; screen = here; mode = what
     }
+    function point(name) { if (mode !== "") return; peek = true; screen = name; mode = "hub" }
     function close() { mode = "" }
+    onModeChanged: if (mode === "") peek = false
     function lua(code) { Quickshell.execDetached(["hyprctl", "eval", code]) }
     // Full power for a few seconds while an app starts: on battery that halves the wait. Battery saver is left alone.
     readonly property bool strong: PowerProfiles.hasPerformanceProfile     // also connects early, so the first start counts

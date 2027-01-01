@@ -186,6 +186,25 @@ local function load_monitor_configs()
   }
 end
 
+-- A rule in monitors.lua may also name the monitor itself ("desc:Lenovo ..."), whatever socket it is in.
+local function config_by_description(configs, name)
+  for _, monitor in ipairs(hl.get_monitors() or {}) do
+    if monitor.name == name then
+      for output, cfg in pairs(configs) do
+        local wanted = output:match("^desc:(.+)$")
+        if wanted and (monitor.description or ""):sub(1, #wanted) == wanted then
+          local copy = {}
+          for key, value in pairs(cfg) do
+            copy[key] = value
+          end
+          copy.output = name
+          return copy
+        end
+      end
+    end
+  end
+end
+
 local function post_layout_refresh()
   -- A single login or hotplug fires monitor.added/removed several times in a
   -- row. Throttle so the burst collapses into one refresh instead of spawning
@@ -255,7 +274,7 @@ local function apply_laptop_monitor_layout(trigger_refresh)
 
     -- Apply configurations for external displays from monitors.lua
     for _, ext_name in ipairs(externals) do
-      local cfg = get_monitor_config(ext_name)
+      local cfg = get_monitor_config(ext_name) or config_by_description(user_configs, ext_name)
       if cfg then
         hl.monitor(cfg)
       else

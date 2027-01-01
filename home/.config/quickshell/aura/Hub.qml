@@ -15,6 +15,7 @@ Item {
         event.accepted = true
     }
     SystemClock { id: clock; precision: SystemClock.Seconds }
+    WheelHandler { onWheel: event => Sys.setVolume(Sys.volume + event.angleDelta.y / 120 * .05) }      // as on the clock
 
     // --- time and calendar: seven columns of 32; text starts where the numbers start
     Item {

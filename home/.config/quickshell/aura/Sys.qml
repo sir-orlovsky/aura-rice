@@ -124,11 +124,21 @@ Singleton {
     readonly property string track: player ? player.trackTitle : ""
     onTrackChanged: trackSettle.restart()
     Timer { id: trackSettle; interval: 500; onTriggered: if (root.playing && root.track) root.tell({ kind: "text", icon: "music_note_2", text: root.track + (root.player.trackArtist ? "  ·  " + root.player.trackArtist : ""), hold: 2600 }) }
-    Process {
-        running: root.playing
-        command: ["cava", "-p", Quickshell.shellPath("cava.conf")]
-        stdout: SplitParser { onRead: line => root.bars = line.split(";", 8).map(v => +v / 100) }
-        onRunningChanged: if (!running) root.bars = [0, 0, 0, 0, 0, 0, 0, 0]
+    // The bars listen to the output the player really uses, which need not be the default one.
+    readonly property string heard: {
+        const who = (player?.identity ?? "").toLowerCase(), out = Pipewire.linkGroups.values.filter(g => g.source?.isStream && g.target?.isSink && !g.target.isStream)
+        const mine = out.find(g => { const n = (g.source.name ?? "").toLowerCase(); return who && n && (who.includes(n) || n.includes(who)) })
+        return (mine ?? out[0])?.target.name ?? Pipewire.defaultAudioSink?.name ?? ""
+    }
+    Instantiator {      // a new one for another output; it also ends when this shell does
+        model: root.playing && root.heard ? [root.heard] : []
+        delegate: Process {
+            required property string modelData
+            running: true
+            command: ["sh", "-c", 'f=$XDG_RUNTIME_DIR/aura-cava.conf; { cat "$1"; printf "[input]\\nmethod = pulse\\nsource = %s.monitor\\n" "$2"; } > "$f"; exec setpriv --pdeathsig TERM cava -p "$f"', "sh", Quickshell.shellPath("cava.conf"), modelData]
+            stdout: SplitParser { onRead: line => root.bars = line.split(";", 8).map(v => +v / 100) }
+        }
+        onObjectRemoved: root.bars = [0, 0, 0, 0, 0, 0, 0, 0]
     }
 
     // things that take a while

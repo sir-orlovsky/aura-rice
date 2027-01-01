@@ -111,7 +111,7 @@ Item {
             }
         }
 
-        Rectangle { visible: apps.visible; anchors.verticalCenter: parent.verticalCenter; width: Theme.hair; height: 16; color: Theme.line }     // apps | desktops
+        Rectangle { visible: apps.visible; anchors.verticalCenter: parent.verticalCenter; width: Theme.px(1, Screen.devicePixelRatio); height: 16; color: Theme.line }     // apps | desktops
 
         Item {
             id: desks

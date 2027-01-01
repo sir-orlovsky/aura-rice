@@ -31,7 +31,7 @@ Item {
         color: Qt.alpha(root.tone2, root.glow + (.44 - root.glow) * root.heat)
         offset: Qt.vector2d(8, 2)
     }
-    Rectangle { anchors.fill: parent; radius: root.radius; color: Theme.glass; border.width: Theme.hair; border.color: Theme.line }
+    Rectangle { anchors.fill: parent; radius: root.radius; color: Theme.glass; border.width: Theme.px(1, Screen.devicePixelRatio); border.color: Theme.line }
 
     Shape {
         id: ring
