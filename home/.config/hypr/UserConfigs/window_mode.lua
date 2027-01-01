@@ -660,14 +660,19 @@ for _, bind in ipairs(held_keys) do
   bind:set_enabled(false)
 end
 
--- Super+Ctrl+Down/Up: move the window. Down stops at the bottom edge (Super+X minimizes); up makes a floating one fullscreen at the top edge.
+-- Super+Ctrl+Down/Up: move the window. Down leaves fullscreen first, and stops at the bottom edge (Super+X minimizes); up makes a floating one fullscreen at the top edge.
 local function edge(direction)
   local window = hl.get_active_window()
   local monitor = window and window.monitor
   if not monitor or not on_desktop(window) then
     return
   end
-  local bottom = monitor.y + monitor.height / monitor.scale - 3
+  if direction == "down" and is_full(window) then
+    hl.dispatch(hl.dsp.window.fullscreen({ window = select(window), mode = window.fullscreen == 1 and "maximized" or "fullscreen", action = "unset" }))
+    return
+  end
+  local height = monitor.transform % 2 == 1 and monitor.width or monitor.height -- a screen that stands upright
+  local bottom = monitor.y + height / monitor.scale - 3
   local below, above = window.at.y + window.size.y, window.at.y
   if direction == "down" and below >= bottom - (window.floating and 0 or 12) then
     return
@@ -682,7 +687,7 @@ end
 for _, direction in ipairs({ "down", "up" }) do
   keys.unbind("SUPER CTRL", direction)
   keys.bind("SUPER CTRL", direction, function() edge(direction) end,
-    { description = direction == "down" and "Move window down" or "Move window up, fullscreen at the top edge" })
+    { description = direction == "down" and "Move window down, out of fullscreen" or "Move window up, fullscreen at the top edge" })
 end
 
 keys.bind("SUPER", "X", function() desktop.minimize() end, { description = "Minimize window" })

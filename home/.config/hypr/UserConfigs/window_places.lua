@@ -105,6 +105,9 @@ hl.on("window.open", function(window)
     if p.x and window.floating and monitor then
       -- Another rule may centre the window, and a different screen may be smaller.
       local sw, sh = monitor.width / monitor.scale, monitor.height / monitor.scale
+      if monitor.transform % 2 == 1 then
+        sw, sh = sh, sw -- a screen that stands upright
+      end
       local w, h = math.min(p.w, sw), math.min(p.h, sh)
       local x = monitor.x + math.max(0, math.min(p.x, sw - w))
       local y = monitor.y + math.max(0, math.min(p.y, sh - h))

@@ -120,6 +120,7 @@ The script updates the system, asks before it installs packages, and moves your 
 | Super+X, then Super+Z | Minimize, bring back |
 | Super+Q / Super+Ctrl+Q | Close the window / quit the whole program, also in the background |
 | Super+Space | Window floats or sits in the grid |
+| Super+Ctrl+arrows | Move the window. Down also leaves fullscreen |
 | Super+L / Super+Shift+L | Lock / lock and turn the screens off |
 | Super+H | All shortcuts |
 
