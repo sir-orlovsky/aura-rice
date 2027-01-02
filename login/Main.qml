@@ -173,7 +173,7 @@ Rectangle {
             Pill {
                 readonly property var all: keyboard.layouts
                 visible: all.length > 0
-                text: all.length ? all[keyboard.currentLayout].longName + (all.length > 1 ? "  ·  Alt+Space" : "") : ""
+                text: all.length ? all[keyboard.currentLayout].longName : ""
                 onChosen: { root.nextLayout(); password.forceActiveFocus() }
             }
             Repeater {

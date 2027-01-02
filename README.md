@@ -72,6 +72,7 @@ The two accent colours come from your wallpaper and are used for the bar, the wi
 | ![Lock screen with clock, weather and battery](pictures/lock-screen.webp) | ![Login screen](pictures/login.webp) |
 
 The lock screen shows time, weather, battery and how long the computer has been on. It only runs while the screen is locked.
+The key that wakes a dark screen does not end up in the password. Alt+Space switches the keyboard language on both screens.
 If it ever fails, the normal Hyprland lock screen takes over, so the computer never stays open.
 
 The pictures show the plain dark background you get without a wallpaper.

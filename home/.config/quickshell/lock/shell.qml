@@ -18,6 +18,19 @@ ShellRoot {
     // --- what every screen shows
     property string typed
     property bool caps: false
+    // The key that wakes a dark screen is not part of the password. After a break, up to three characters are dropped if nothing follows them;
+    // whoever types on, maybe before the picture is back, loses nothing. What is left standing in the field goes after a while.
+    property real touched: 0            // the last key or move of the mouse
+    property bool waking: false
+    function touch(key) { const now = Date.now(); if (key && typed === "" && now - touched > 30000) waking = true; touched = now }
+    onTypedChanged: if (typed === "") stale.stop(); else stale.restart()
+    Timer { id: stale; interval: root.waking ? 1200 : 20000
+        onTriggered: {
+            if (root.checking || root.leaving) return
+            const keep = root.waking && root.typed.length > 3
+            root.waking = false
+            if (keep) restart(); else root.typed = ""
+        } }
     property bool checking: false
     property string note
     signal wrong()

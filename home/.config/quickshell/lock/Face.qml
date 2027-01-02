@@ -52,7 +52,7 @@ Item {
                     Rectangle { width: 9; height: 9; radius: 5; color: face.ink; opacity: face.lock.checking ? .45 : 1
                         NumberAnimation on scale { running: !face.still; from: .2; to: 1; duration: 190; easing.type: Easing.OutBack } } } }
         }
-        T { anchors.horizontalCenter: parent.horizontalCenter; y: face.height * .5 + 62; font.pixelSize: 16; text: face.lock.layout + "  ·  Alt+Space"
+        T { anchors.horizontalCenter: parent.horizontalCenter; y: face.height * .5 + 62; font.pixelSize: 16; text: face.lock.layout
             MouseArea { anchors.fill: parent; anchors.margins: -10; enabled: !face.still; cursorShape: Qt.PointingHandCursor; onClicked: face.lock.switchLayout() } }
 
         // weather
@@ -73,6 +73,8 @@ Item {
         onTextEdited: { face.lock.typed = text; if (text) face.lock.note = "" }
         Connections { target: face.lock; function onTypedChanged() { if (input.text !== face.lock.typed) input.text = face.lock.typed } }
         Keys.onPressed: event => {
+            face.lock.touch(true)
+            if (event.isAutoRepeat && event.key !== Qt.Key_Backspace) { event.accepted = true; return }      // a key held down or lain on counts once
             if (event.key === Qt.Key_Space && (event.modifiers & Qt.AltModifier)) { face.lock.switchLayout(); event.accepted = true; return }      // as on the desktop
             if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter) face.lock.look(false)
             if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { face.lock.submit(); event.accepted = true }
@@ -82,7 +84,7 @@ Item {
         }
         Keys.onReleased: event => { if (event.key === Qt.Key_CapsLock) face.lock.caps = false; face.lock.readLayout() }
     }
-    MouseArea { anchors.fill: parent; z: -1; enabled: !face.still; hoverEnabled: true; onPressed: input.forceActiveFocus(); onPositionChanged: face.lock.look(false) }
+    MouseArea { anchors.fill: parent; z: -1; enabled: !face.still; hoverEnabled: true; onPressed: input.forceActiveFocus(); onPositionChanged: { face.lock.touch(false); face.lock.look(false) } }
     HoverHandler { enabled: !face.still; cursorShape: Qt.ArrowCursor }
 
     // the desktop as it looked a moment ago, burning away
